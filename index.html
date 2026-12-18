@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>机械工程材料刷题</title>
+<meta name="claude:search" content="A phone-friendly practice quiz for a mechanical engineering materials course: 120 single-choice, multiple-choice and true/false questions with explanations and memory tips, plus 13 long-answer questions broken into scoring points you can tick off. Has chapter and type filters, random sets, a wrong-answer book and favourites, saved in the browser. Like a flashcard or exam drill app.">
+<style>
+/* 日间 Vercel Geist / 夜间 Linear · 手机优先单列架构 · 字重上限 600 */
+:root {
+  --page: #fafafa;
+  --panel: #ffffff;
+  --sunk: #f4f4f5;
+  --hover: #f5f5f5;
+  --line: #ebebeb;
+  --line2: #a1a1a1;
+  --ink: #171717;
+  --body: #4d4d4d;
+  --mute: #888888;
+  --pri: #171717;
+  --prih: #2e2e2e;
+  --priink: #ffffff;
+  --sel: #171717;
+  --inv: #171717;
+  --invh: #2a2a2a;
+  --invink: #ffffff;
+  --invmute: rgba(255, 255, 255, 0.64);
+  --ok: #16a34a;
+  --okbg: rgba(22, 163, 74, 0.07);
+  --bad: #ee0000;
+  --badbg: rgba(238, 0, 0, 0.06);
+  --ring: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.02), 0 2px 2px rgba(0, 0, 0, 0.04);
+  --sans: "Geist", "Inter", -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --mono: "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, "Cascadia Mono", Consolas, monospace;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #010102;
+    --panel: #0f1011;
+    --sunk: #18191a;
+    --hover: #191a1b;
+    --line: #23252a;
+    --line2: #3e3e44;
+    --ink: #f7f8f8;
+    --body: #d0d6e0;
+    --mute: #8a8f98;
+    --pri: #5e6ad2;
+    --prih: #6e7ae2;
+    --priink: #ffffff;
+    --sel: #5e6ad2;
+    --inv: #141516;
+    --invh: #191a1c;
+    --invink: #f7f8f8;
+    --invmute: #8a8f98;
+    --ok: #27a644;
+    --okbg: rgba(39, 166, 68, 0.1);
+    --bad: #ef4444;
+    --badbg: rgba(239, 68, 68, 0.1);
+    --ring: 0 0 0 1px #23252a;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #010102;
+  --panel: #0f1011;
+  --sunk: #18191a;
+  --hover: #191a1b;
+  --line: #23252a;
+  --line2: #3e3e44;
+  --ink: #f7f8f8;
+  --body: #d0d6e0;
+  --mute: #8a8f98;
+  --pri: #5e6ad2;
+  --prih: #6e7ae2;
+  --priink: #ffffff;
+  --sel: #5e6ad2;
+  --inv: #141516;
+  --invh: #191a1c;
+  --invink: #f7f8f8;
+  --invmute: #8a8f98;
+  --ok: #27a644;
+  --okbg: rgba(39, 166, 68, 0.1);
+  --bad: #ef4444;
+  --badbg: rgba(239, 68, 68, 0.1);
+  --ring: 0 0 0 1px #23252a;
+}
+
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--page);
+  color: var(--ink);
+  font: 400 15px/1.6 var(--sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+b, strong, h1, h2, h3 { font-weight: 600; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--sel); outline-offset: 2px; }
+button:disabled { opacity: 0.38; cursor: default; }
+button:active:not(:disabled) { transform: scale(0.988); }
+
+/* 手机竖屏黄金比例容器 */
+#app {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--page);
+  position: relative;
+}
+@media (min-width: 500px) {
+  #app { border-inline: 1px solid var(--line); }
+}
+
+.ic { width: 17px; height: 17px; flex: none; display: block; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.empty { text-align: center; color: var(--mute); padding: 48px 20px; font-size: 14px; }
+
+/* 顶栏 */
+.tb {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  height: 50px;
+  padding: 0 12px 0 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tb.quiz-tb { padding: 0 10px; }
+.tb-title {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tb-right { display: flex; align-items: center; gap: 4px; flex: none; }
+.ib {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--body);
+  flex: none;
+  transition: background-color 0.15s, color 0.15s;
+}
+.ib:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
+.ib.on { color: var(--ink); background: var(--sunk); }
+.tprog { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none; }
+.tprog i { display: block; height: 100%; background: var(--ink); transition: width 0.25s var(--ease); }
+
+/* 二段式胶囊切换器（做题/背题、错题/收藏） */
+.seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--sunk);
+  gap: 2px;
+}
+.seg button {
+  padding: 4px 13px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--mute);
+  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+  white-space: nowrap;
+}
+.seg button.on {
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--ring);
+}
+.seg.full { display: grid; grid-template-columns: 1fr 1fr; width: 100%; padding: 3px; border-radius: 8px; }
+.seg.full button { padding: 7px 12px; font-size: 13px; border-radius: 6px; }
+
+/* 主内容滚动区 */
+.page-body {
+  flex: 1;
+  padding: 14px 14px calc(72px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* 通用卡片容器 */
+.card {
+  background: var(--panel);
+  box-shadow: var(--ring);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.sec-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mute);
+  padding: 0 2px;
+  margin-bottom: -6px;
+}
+
+/* Tab 1: 练习页 - 区块 1 数据条 */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.stat-box {
+  padding: 13px 14px;
+  border-right: 1px solid var(--line);
+}
+.stat-box:last-child { border-right: 0; }
+.stat-lbl { font-size: 11.5px; color: var(--mute); }
+.stat-val {
+  font: 600 22px/1.2 var(--mono);
+  letter-spacing: -0.03em;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.stat-val small { font-size: 12px; font-weight: 400; color: var(--mute); margin-left: 2px; }
+.stat-val.warn { color: var(--bad); }
+.pline { height: 2px; background: var(--line); }
+.pline i { display: block; height: 100%; background: var(--ink); transition: width 0.3s var(--ease); }
+
+/* Tab 1: 练习页 - 区块 2 主线黑卡 */
+.hero-btn {
+  width: 100%;
+  text-align: left;
+  padding: 18px 16px;
+  border-radius: 10px;
+  background: var(--inv);
+  color: var(--invink);
+  box-shadow: var(--ring);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: background-color 0.15s;
+}
+.hero-btn:hover { background: var(--invh); }
+.hero-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hero-btn h2 { margin: 0; font-size: 17px; letter-spacing: -0.02em; line-height: 1.3; }
+.hero-pill {
+  font: 500 11.5px/1 var(--mono);
+  padding: 4px 7px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--invink);
+}
+.hero-sub { margin: 5px 0 0; font-size: 12.5px; color: var(--invmute); }
+.hero-arr { color: var(--invmute); flex: none; }
+
+/* Tab 1: 练习页 - 区块 3 专项与抽查 */
+.wide-card {
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: background-color 0.15s;
+}
+.wide-card:hover { background: var(--hover); }
+.wide-card h3 { margin: 0; font-size: 14.5px; font-weight: 500; }
+.wide-card p { margin: 2px 0 0; font-size: 12px; color: var(--mute); }
+.wide-meta { display: flex; align-items: center; gap: 8px; color: var(--mute); font: 500 12.5px var(--mono); flex: none; }
+
+.type-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.type-card {
+  text-align: left;
+  padding: 13px 14px;
+  transition: background-color 0.15s;
+}
+.type-card:hover { background: var(--hover); }
+.type-card .tl { font-size: 12px; color: var(--mute); }
+.type-card .tv { font: 600 20px/1.2 var(--mono); letter-spacing: -0.03em; margin-top: 6px; }
+.type-card .tv small { font: 400 12px var(--sans); color: var(--mute); margin-left: 2px; }
+
+/* Tab 2 & 3: 章节与大题列表 */
+.row-item {
+  width: 100%;
+  text-align: left;
+  padding: 13px 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  transition: background-color 0.15s;
+}
+.row-item:last-child { border-bottom: 0; }
+.row-item:hover { background: var(--hover); }
+.row-idx { font: 500 12px var(--mono); color: var(--mute); width: 22px; flex: none; }
+.row-main { flex: 1; min-width: 0; }
+.row-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.row-title span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tag-mini {
+  font: 500 10px/1 var(--mono);
+  color: var(--mute);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 2px 4px;
+  flex: none;
+}
+.row-bar { height: 2px; background: var(--line); margin-top: 7px; border-radius: 2px; overflow: hidden; }
+.row-bar i { display: block; height: 100%; background: var(--ink); }
+.row-bar i.done { background: var(--ok); }
+.row-num { font: 500 12.5px var(--mono); color: var(--body); flex: none; text-align: right; }
+
+/* Tab 4: 复习页（错题与收藏） */
+.pri-bar-btn {
+  width: 100%;
+  height: 42px;
+  border-radius: 8px;
+  background: var(--pri);
+  color: var(--priink);
+  font-size: 14px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.15s;
+}
+.pri-bar-btn:hover { background: var(--prih); }
+.rev-item {
+  width: 100%;
+  text-align: left;
+  padding: 12px 15px;
+  display: block;
+  border-bottom: 1px solid var(--line);
+  transition: background-color 0.15s;
+}
+.rev-item:last-child { border-bottom: 0; }
+.rev-item:hover { background: var(--hover); }
+.rev-meta { font-size: 11.5px; color: var(--mute); display: flex; align-items: center; gap: 6px; }
+.rev-q { font-size: 13.5px; color: var(--ink); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.foot-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 2px 0;
+  font-size: 12px;
+  color: var(--mute);
+}
+.lnk {
+  color: var(--mute);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 12px;
+  padding: 4px 0;
+}
+.lnk:hover { color: var(--bad); }
+
+/* 底部固定 4 栏导航 */
+.tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  z-index: 20;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+@media (min-width: 500px) {
+  .tabbar { border-inline: 1px solid var(--line); }
+}
+.tab-btn {
+  height: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--mute);
+  position: relative;
+  transition: color 0.15s;
+}
+.tab-btn.on { color: var(--ink); }
+.tab-btn.on::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  width: 24px;
+  height: 2px;
+  background: var(--ink);
+}
+.tab-btn span.lbl { font-size: 11px; font-weight: 400; line-height: 1; }
+.tab-btn.on span.lbl { font-weight: 600; }
+.tab-ic-wrap { position: relative; display: inline-flex; }
+.badge-dot {
+  position: absolute;
+  top: -4px;
+  right: -10px;
+  font: 600 10px/1 var(--mono);
+  padding: 2px 4.5px;
+  border-radius: 99px;
+  background: var(--bad);
+  color: #fff;
+}
+
+/* 做题页 & 大题详情页（单列清爽流式，无框套框） */
+.quiz-stream {
+  flex: 1;
+  background: var(--panel);
+  padding: 18px 16px 28px;
+}
+.qmeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--mute);
+  margin-bottom: 12px;
+}
+.qtag {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink);
+  border: 1px solid var(--line2);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+.qstreak {
+  margin-left: auto;
+  font: 500 11.5px var(--mono);
+  color: var(--ink);
+  background: var(--sunk);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.qtext {
+  font-size: 17px;
+  line-height: 1.65;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin: 0;
+  white-space: pre-line;
+}
+.neg {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--bad);
+  font-weight: 600;
+}
+.qhint { font-size: 12.5px; color: var(--mute); margin: 6px 0 0; }
+
+.opts { display: grid; gap: 9px; margin-top: 18px; }
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 11px 13px;
+  text-align: left;
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--ring);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--body);
+  transition: background-color 0.14s, box-shadow 0.14s, opacity 0.14s;
+}
+.opt:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
+.opt:disabled { opacity: 1; }
+.opt-key {
+  font: 500 12px/1 var(--mono);
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: var(--page);
+  color: var(--mute);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.opt .ot { flex: 1; }
+.opt.sel { box-shadow: 0 0 0 1.5px var(--sel); color: var(--ink); }
+.opt.sel .opt-key { background: var(--sel); border-color: var(--sel); color: var(--priink); }
+.opt.ok { box-shadow: 0 0 0 1px var(--ok); background: var(--okbg); color: var(--ink); }
+.opt.ok .opt-key { background: var(--ok); border-color: var(--ok); color: #fff; }
+.opt.bad { box-shadow: 0 0 0 1px var(--bad); background: var(--badbg); color: var(--ink); }
+.opt.bad .opt-key { background: var(--bad); border-color: var(--bad); color: #fff; }
+.opt.miss { box-shadow: none; outline: 1px dashed var(--ok); outline-offset: -1px; }
+.opt.dim { opacity: 0.48; }
+.ms-tag { font-size: 11.5px; font-weight: 500; color: var(--ok); flex: none; }
+.si { display: inline-flex; flex: none; }
+.si.ok { color: var(--ok); }
+.si.bad { color: var(--bad); }
+
+.opts.tf { grid-template-columns: 1fr 1fr; }
+.opts.tf .opt { justify-content: center; min-height: 56px; font-size: 15.5px; font-weight: 500; }
+
+/* 原地流式解析区（无多余外框） */
+.exp-stream {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  animation: fin 0.18s var(--ease);
+}
+.exp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.exp-verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.exp-verdict.ok { color: var(--ok); }
+.exp-verdict.bad { color: var(--bad); }
+.exp-ans { font: 500 12.5px var(--mono); color: var(--mute); }
+.exp-body { margin: 0; font-size: 14.5px; line-height: 1.7; color: var(--body); }
+.exp-tip {
+  margin: 12px 0 0;
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.6;
+}
+.exp-note { margin: 10px 0 0; font-size: 12.5px; color: var(--mute); }
+
+/* 做题底部大拇指操作栏 */
+.act-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 15;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  padding: 9px 12px calc(9px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sq-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 7px;
+  background: var(--panel);
+  box-shadow: var(--ring);
+  color: var(--body);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  transition: background-color 0.14s, color 0.14s;
+}
+.sq-btn:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
+.sq-btn.on { color: var(--ink); background: var(--sunk); }
+.main-btn {
+  flex: 1;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 7px;
+  font-size: 14.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--panel);
+  box-shadow: var(--ring);
+  color: var(--ink);
+  transition: background-color 0.14s;
+}
+.main-btn:hover:not(:disabled) { background: var(--hover); }
+.main-btn.pri { background: var(--pri); color: var(--priink); box-shadow: none; }
+.main-btn.pri:hover:not(:disabled) { background: var(--prih); }
+
+/* 主观大题组件 */
+.cnq {
+  color: var(--body);
+  font-size: 13.5px;
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  background: var(--page);
+  border-radius: 6px;
+}
+.figs { display: grid; gap: 10px; margin-top: 14px; }
+.fig { display: block; width: 100%; text-align: left; cursor: zoom-in; }
+.fig img { display: block; width: 100%; height: auto; border-radius: 8px; background: #fff; box-shadow: var(--ring); }
+.fig span { display: block; font-size: 11.5px; color: var(--mute); margin-top: 5px; }
+
+.subj-open-box { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.score-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.score-big { font: 600 28px/1.1 var(--mono); letter-spacing: -0.03em; }
+.score-big small { font: 400 13px var(--sans); color: var(--mute); margin-left: 4px; }
+.pts { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.pt {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--body);
+}
+.pt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pt .bx {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--line2);
+  background: var(--panel);
+  display: grid;
+  place-items: center;
+  color: transparent;
+}
+.pt .bx .ic { width: 12px; height: 12px; }
+.pt.on { color: var(--ink); }
+.pt.on .bx { background: var(--ok); box-shadow: none; color: #fff; }
+.pt .pv { flex: none; font: 500 12px/1.7 var(--mono); color: var(--mute); min-width: 3em; }
+.pt.on .pv { color: var(--ok); }
+
+/* 结算页 */
+.res-wrap {
+  flex: 1;
+  background: var(--panel);
+  padding: 44px 20px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.res-big { font: 600 72px/1 var(--mono); letter-spacing: -0.05em; margin: 8px 0 0; }
+.res-big small { font-size: 24px; color: var(--mute); font-weight: 400; }
+.split { display: flex; height: 3px; background: var(--line); margin: 22px 0 12px; border-radius: 2px; overflow: hidden; }
+.split .o { background: var(--ok); }
+.split .b { background: var(--bad); }
+.leg { display: flex; gap: 18px; font-size: 13px; color: var(--mute); }
+.leg b { font-family: var(--mono); color: var(--ink); margin-left: 4px; }
+.res-btns { display: grid; gap: 10px; margin-top: 28px; }
+
+/* 半屏底部答题卡抽屉 & 灯箱 */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.42);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: fin 0.15s;
+}
+.sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 76dvh;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  border-radius: 14px 14px 0 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  animation: sly 0.2s var(--ease);
+}
+.sh-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding: 0 10px 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+.sh-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--line);
+}
+.sh-stats div { padding: 10px 16px; border-right: 1px solid var(--line); font-size: 11.5px; color: var(--mute); }
+.sh-stats div:last-child { border-right: 0; }
+.sh-stats b { display: block; font: 600 18px/1.2 var(--mono); color: var(--ink); margin-top: 2px; }
+.gridq {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+  padding: 14px 16px 20px;
+  overflow-y: auto;
+}
+.gd {
+  height: 38px;
+  border-radius: 6px;
+  font: 500 12.5px var(--mono);
+  box-shadow: var(--ring);
+  background: var(--panel);
+  color: var(--body);
+}
+.gd.ok { background: var(--okbg); box-shadow: 0 0 0 1px var(--ok); color: var(--ok); }
+.gd.bad { background: var(--badbg); box-shadow: 0 0 0 1px var(--bad); color: var(--bad); }
+.gd.cur { background: var(--inv); color: var(--invink); box-shadow: none; font-weight: 600; }
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(1, 1, 2, 0.92);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  cursor: zoom-out;
+  animation: fin 0.15s;
+}
+.lightbox img { max-width: 100%; max-height: 86dvh; border-radius: 8px; background: #fff; }
+.lightbox span { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; color: #8a8f98; font-size: 12px; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 60;
+  background: var(--inv);
+  color: var(--invink);
+  box-shadow: var(--ring);
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  animation: fin 0.15s;
+  pointer-events: none;
+}
+
+.fin { animation: fin 0.18s var(--ease); }
+@keyframes fin { from { opacity: 0; transform: translateY(4px); } }
+@keyframes sly { from { transform: translateY(28px); opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="app"><p class="empty">正在加载题库…</p></div>
+<script>
+// 题库：客观题 120 道（来自《习题分类整理 含答案》），主观题 13 道（来自《主观题复习题》）
+// t: s 单选 / m 多选 / j 判断；c: 章节序号；a: 答案；x: 解析；k: 记忆点；n: 教材答案提示
+window.CH = ['第0章 绪论','第1章 力学性能','第2章 晶体结构','第3章 结晶','第4章 铁碳相图','第5章 热处理','第6章 塑性变形与再结晶','第7章 钢','第8章 铸铁','第9章 有色金属','第10章 非金属与复合材料','第11章 热加工技术','第12章 选材及应用'];
+
+window.Q = [
+// ===== 单选 49 =====
+{t:'s',c:0,q:'下列属于功能陶瓷的是？',o:['日用陶瓷碗','氧化铝陶瓷刀具','压电陶瓷传感器','陶瓷花瓶'],a:'C',
+ x:'功能陶瓷靠电、磁、光、热等特殊性能工作。压电陶瓷能把压力和电信号互相转换，是典型的功能陶瓷。氧化铝刀具靠的是高硬度，属于结构陶瓷；碗和花瓶是普通（日用）陶瓷。',k:'用"电磁光热"的是功能陶瓷，用"硬"的是结构陶瓷。'},
+{t:'s',c:0,q:'碳纤维增强环氧树脂复合材料中，基体相是？',o:['碳纤维','环氧树脂','碳纤维和环氧树脂的混合物','固化剂'],a:'B',
+ x:'复合材料 = 基体 + 增强相。环氧树脂把纤维粘在一起、包在里面，是基体；碳纤维承担载荷，是增强相。',k:'基体像水泥，增强相像钢筋。'},
+{t:'s',c:0,q:'黑色金属材料主要包括以下哪类？',o:['铜及铜合金','铁及铁基合金','铝及铝合金','钛及钛合金'],a:'B',
+ x:'黑色金属就是铁及铁基合金，也就是钢和铸铁。铜、铝、钛都属于有色金属。',k:'黑色 = 铁家族（钢 + 铸铁）。'},
+{t:'s',c:1,q:'韧脆转变温度对材料性能的影响是',o:['韧脆转变温度越低，冲击性能越好','韧脆转变温度越低，冲击性能越差','韧脆转变温度对冲击性能没有影响','韧脆转变温度对冲击性能的影响带有随机性'],a:'A',
+ x:'温度低于韧脆转变温度时，材料会突然变脆。转变温度越低，说明材料在更冷的环境下仍能保持韧性，所以冲击性能越好。',k:'韧脆转变温度：越低越好。'},
+{t:'s',c:1,q:'如下哪种方法可以提高材料的疲劳极限？',o:['改变应力形式','采用化学热处理强化表面','对材料进行整体热处理','选择韧性好的材料'],a:'B',
+ x:'疲劳裂纹从表面开始。渗碳、渗氮等化学热处理能强化表面，并在表层留下残余压应力，所以能提高疲劳极限。A 应力形式由工作条件决定，不是提高手段，别和"减少应力集中"搞混；C 整体处理针对性不强；D 韧性好不等于疲劳强度高。',k:'疲劳看表面：表面光滑、不留尖角、表面强化。'},
+{t:'s',c:1,q:'关于维氏硬度描述正确的是',o:['能够测量的材料很有限','测量过程复杂，工作效率低','不能测量化学热处理表层','试验力大，压痕深'],a:'B',
+ x:'维氏硬度用金刚石正四棱锥压头，试验力小、压痕浅，能测很薄的层和渗碳渗氮层，测量范围也宽。它的缺点是要在显微镜下量压痕对角线，测量复杂、效率低。A、C、D 都说反了。',k:'维氏：准、范围宽、能测薄层，但慢。'},
+{t:'s',c:2,q:'对于固溶体而言，随着溶质含量的升高，通常会使固溶体',o:['塑性、韧性提高','电阻率降低','强度、硬度提高','性能不发生改变'],a:'C',
+ x:'溶质原子让晶格发生畸变，阻碍位错运动，所以强度、硬度提高，这叫固溶强化。同时塑性略有下降，电阻率升高。',k:'溶得越多越硬（固溶强化）。'},
+{t:'s',c:2,q:'下面的缺陷中属于点缺陷的是',o:['晶格空位','气孔','晶界','位错'],a:'A',
+ x:'点缺陷：空位、间隙原子、置换原子；线缺陷：位错；面缺陷：晶界、亚晶界。气孔是宏观缺陷，不算晶体缺陷。',k:'点——空位，线——位错，面——晶界。'},
+{t:'s',c:2,q:'体心立方晶格的晶胞原子数为',o:['2','4','8','9'],a:'A',
+ x:'8 个角上的原子各有 1/8 属于这个晶胞，再加体心 1 个：8×1/8 + 1 = 2。',k:'体 2 面 4。'},
+{t:'s',c:2,q:'面心立方晶格的晶胞原子数为',o:['2','4','8','9'],a:'B',
+ x:'8 个角 × 1/8 = 1，6 个面心 × 1/2 = 3，合计 4。',k:'体 2 面 4。'},
+{t:'s',c:2,q:'属于面心立方晶格的金属有',o:['α-Fe, 铜','α-Fe, 钒','γ-Fe, 铜','γ-Fe, 钒'],a:'C',
+ x:'面心立方：γ-Fe、Cu、Al、Ni、Au、Ag。体心立方：α-Fe、Cr、V、W、Mo。',k:'γ 面心，α 体心。'},
+{t:'s',c:2,q:'属于体心立方晶格的金属有',o:['α-Fe, 铝','α-Fe, 铬','γ-Fe, 铝','γ-Fe, 铬'],a:'B',
+ x:'α-Fe 和 Cr 都是体心立方；铝是面心立方，γ-Fe 也是面心立方。',k:'体心：α-Fe、Cr、W、Mo、V。'},
+{t:'s',c:3,q:'同一金属结晶时，冷却速度越快，实际结晶温度就',o:['越高','越低','越接近理论结晶温度','等于理论结晶温度'],a:'B',
+ x:'冷得越快，液体越来不及结晶，过冷度越大，实际结晶温度越低，离理论结晶温度越远。C 正好说反了。',k:'快冷 → 过冷度大 → 实际结晶温度低。'},
+{t:'s',c:3,q:'下列哪一种方式不能有效地细化晶粒、提高金属材料强度？',o:['附加振动','降低冷却速度','变质处理','增加过冷度'],a:'B',
+ x:'细化晶粒的关键是让晶核变多：增大过冷度、变质处理（加形核剂）、振动搅拌都可以。降低冷却速度会让晶核变少，晶粒变粗。',k:'"慢冷"是固定的陷阱选项。'},
+{t:'s',c:3,q:'一块纯铁由 α-Fe 向 γ-Fe 同素异构转变后，体积将',o:['变大','不变','变小','先变大，后变小'],a:'C',
+ x:'γ-Fe 是面心立方（致密度 0.74），α-Fe 是体心立方（0.68）。原子排得更紧，所以体积变小。',k:'变成面心 = 排得更紧 = 体积缩小。'},
+{t:'s',c:3,q:'金属的强度和硬度随晶粒的细化而',o:['提高','降低','无明显改变','提高或降低'],a:'A',
+ x:'晶粒越细，晶界越多，阻碍位错运动，强度硬度提高。细晶强化还能同时提高塑性和韧性。',k:'细晶粒 = 全面变好。'},
+{t:'s',c:3,q:'某二元合金室温下的组织为 α+(α+β)+βⅡ，其组成相为',o:['α，(α+β)，βⅡ','α，(α+β)','α，βⅡ','α，β'],a:'D',
+ x:'α、(α+β) 共晶体、βⅡ 是三种"组织"；拆到底，组成"相"只有 α 和 β 两种。',k:'组织看长相，相看成分和结构。'},
+{t:'s',c:4,q:'碳含量为 0.77% 的铁碳合金在共析反应刚结束时，其组织组成物为',o:['铁素体','渗碳体','莱氏体','珠光体'],a:'D',
+ x:'0.77%C 的奥氏体在 727℃ 发生共析反应 A → F + Fe₃C，产物就是珠光体 P。',k:'共析 → 珠光体；共晶 → 莱氏体。'},
+{t:'s',c:4,q:'碳含量为 2.11% < wC < 4.3% 的铁碳合金是',o:['亚共析钢','过共析钢','亚共晶白口铁','过共晶白口铁'],a:'C',
+ x:'2.11% 以上就是白口铸铁了。2.11–4.3% 为亚共晶白口铁，4.3% 为共晶，4.3–6.69% 为过共晶。',k:'0.77 分钢，2.11 分钢铁，4.3 分铸铁。'},
+{t:'s',c:4,q:'室温组织含有二次渗碳体最多的铁碳合金，其成分点是',o:['E 点','C 点','P 点','D 点'],a:'A',
+ x:'Fe₃CⅡ 从奥氏体中析出，钢的含碳量越高越多。钢里含碳最高的是 E 点（2.11%），此时 Fe₃CⅡ 最多：(2.11−0.77)/(6.69−0.77) ≈ 22.6%。',k:'Fe₃CⅡ 最多在 E 点。'},
+{t:'s',c:5,q:'奥氏体向珠光体的转变是',o:['扩散型转变','非扩散型转变','半扩散型转变'],a:'A',
+ x:'珠光体由含碳几乎为 0 的铁素体和含碳 6.69% 的渗碳体组成，碳原子必须长距离扩散才能分开，所以是扩散型转变。贝氏体是半扩散型，马氏体是非扩散型。',k:'P 扩散，B 半扩散，M 不扩散。'},
+{t:'s',c:5,q:'共析钢的过冷奥氏体在 550～350℃ 的温度区间等温转变时，所形成的组织是',o:['索氏体','下贝氏体','上贝氏体','马氏体'],a:'C',
+ x:'共析钢 C 曲线：A₁–680℃ 珠光体，680–600℃ 索氏体，600–550℃ 托氏体，550–350℃ 上贝氏体，350℃–Ms 下贝氏体，Ms 以下马氏体。',k:'鼻尖 550 以上是珠光体类，550–350 上贝，350–Ms 下贝。'},
+{t:'s',c:5,q:'钢的回火处理是在',o:['退火之后进行','正火之后进行','淬火之后进行','调质之后进行'],a:'C',n:'教材给的答案是 A，应为印刷错误，按 C 记。',
+ x:'回火是把淬火后的钢重新加热到 A₁ 以下，用来消除淬火应力、降低脆性、调整硬度和韧性，所以一定在淬火之后。',k:'淬火之后必回火。'},
+{t:'s',c:6,q:'密排六方晶体在室温下的主要变形方式为',o:['滑移','孪生','滑移+孪生','滑移或孪生'],a:'B',
+ x:'密排六方晶体室温下滑移系很少，很难滑移，教材认为主要靠孪生变形。这也是镁、锌塑性差的原因。',k:'HCP 滑移系少，靠孪生。'},
+{t:'s',c:6,q:'某金属表面经过锤锻、车削、磨削等工序后，其硬度大幅增加，这说明金属发生了',o:['溶质的固溶强化','第二相的析出强化','明显且均匀的晶粒细化','加工硬化/形变强化'],a:'D',
+ x:'锤锻、车削、磨削都让表面发生冷塑性变形，位错大量增殖、缠结，硬度升高，这就是加工硬化。',k:'冷变形 → 加工硬化：强度硬度↑，塑性↓。'},
+{t:'s',c:6,q:'对冷塑性变形金属加热时，在回复阶段，材料哪项指标会大幅下降？',o:['晶粒尺寸','残余应力','强度','塑性'],a:'B',
+ x:'回复阶段晶粒形状和大小都不变，强度硬度基本不变，但残余内应力大幅下降。去应力退火就是利用回复。',k:'回复只降应力，不动晶粒。'},
+{t:'s',c:7,q:'40Cr 钢属于',o:['耐热钢','调质钢','渗碳钢','弹簧钢'],a:'B',
+ x:'40Cr 含碳 0.40%（中碳），加 Cr 提高淬透性，是典型调质钢，用于轴、连杆。渗碳钢是低碳的（如 20Cr），弹簧钢如 60Si2Mn。',k:'牌号数字：20 左右渗碳，40 左右调质，60 左右弹簧。'},
+{t:'s',c:7,q:'GCr15 钢可用于制造',o:['齿轮','连杆螺栓','轴承滚动体','板簧'],a:'C',
+ x:'G 表示滚动轴承钢，15 表示含 Cr 约 1.5%。用于滚珠、滚柱、套圈，也常做量具。',k:'G = 滚动轴承钢。'},
+{t:'s',c:7,q:'60Si2Mn 钢可用于制造',o:['弹簧','汽车覆盖件','轴','压力容器'],a:'A',
+ x:'60Si2Mn 是最常用的弹簧钢，Si、Mn 能提高弹性极限和淬透性。',k:'60 开头 + Si、Mn = 弹簧钢。'},
+{t:'s',c:7,q:'弹簧钢制造弹簧应采用的热处理工艺是',o:['调质处理','低温回火','中温回火','高温回火'],a:'C',
+ x:'弹簧要求弹性极限高，淬火后中温回火（350–500℃）得到回火托氏体，弹性极限最高。',k:'低温回火 → 刃具；中温回火 → 弹簧；高温回火 → 轴。'},
+{t:'s',c:7,q:'渗碳钢制造齿轮应采用的预备热处理工艺是',o:['完全退火','球化退火','等温退火','正火'],a:'D',
+ x:'渗碳钢含碳低，退火后太软，切削时粘刀。正火能适当提高硬度、改善切削性能，又能细化组织，成本还低。',k:'低碳钢预备热处理用正火。'},
+{t:'s',c:7,q:'滚动轴承钢制造轴承应采用的预备热处理工艺是',o:['完全退火','球化退火','均匀化退火','去应力退火'],a:'B',
+ x:'轴承钢是高碳钢，球化退火得到粒状珠光体，降低硬度便于切削，并为淬火做组织准备。',k:'高碳钢（工具钢、轴承钢）预备热处理用球化退火。'},
+{t:'s',c:8,q:'碳全部或大部分以渗碳体形式存在，断裂时断口呈白亮颜色的为',o:['白口铸铁','灰铸铁','麻口铸铁','球墨铸铁'],a:'A',
+ x:'碳以渗碳体存在、断口白亮，就是白口铸铁。灰铸铁的碳以片状石墨存在，断口灰暗；麻口铸铁介于两者之间。',k:'白口 = 渗碳体，灰口 = 石墨。'},
+{t:'s',c:8,q:'下列不属于灰铸铁的是',o:['铁素体灰铸铁','珠光体灰铸铁','铁素体加珠光体灰铸铁','球墨铸铁'],a:'D',
+ x:'灰铸铁按基体分为铁素体、珠光体、铁素体 + 珠光体三种。球墨铸铁的石墨是球状的，是另一类铸铁。',k:'灰铸铁 = 片状石墨。'},
+{t:'s',c:8,q:'根据石墨的形态分，下列不属于灰铸铁的是',o:['球墨铸铁','可锻铸铁','铁素体加珠光体灰铸铁','球墨铸铁'],a:'C',n:'题目选项 A 和 D 重复，原题有排版问题。',
+ x:'按石墨形态，铸铁分为灰铸铁（片状）、球墨铸铁（球状）、可锻铸铁（团絮状）、蠕墨铸铁（蠕虫状）。"铁素体加珠光体灰铸铁"是按基体分出来的名称，不属于按石墨形态的分类，所以选 C。',k:'石墨形态：片、球、团絮、蠕虫。'},
+{t:'s',c:9,q:'铝合金的热处理原理与钢不同，是因为',o:['纯铝无同素异构转变','纯铝是面心立方晶格','纯铝密度较小','纯铝强度低，塑性好'],a:'A',
+ x:'钢能淬火，靠的是 γ ⇌ α 的同素异构转变。纯铝没有同素异构转变，所以铝合金只能靠"固溶 + 时效"来强化。',k:'没有同素异构转变 → 不能像钢那样淬火。'},
+{t:'s',c:9,q:'铜合金按照生产方法可分为',o:['加工铜合金','普通铜合金','铸造铜合金','特殊铜合金'],a:'C',n:'按生产方法，铜合金分为加工铜合金和铸造铜合金，A、C 都对；这是单选题，按教材答案选 C。',
+ x:'按生产方法分：加工（变形）铜合金和铸造铜合金。按成分分才是黄铜、青铜、白铜。',k:'生产方法：加工 / 铸造。'},
+{t:'s',c:9,q:'时效强化又可称为',o:['固溶强化','沉淀硬化','加工硬化','弥散强化'],a:'B',
+ x:'过饱和固溶体在时效时析出细小弥散的第二相（"沉淀"），使强度、硬度升高，所以时效强化也叫沉淀硬化。',k:'时效 = 沉淀硬化。'},
+{t:'s',c:9,q:'ZAlSi12 是（ ）的牌号',o:['变形铝合金','超硬铝','铸造铝合金','纯铝'],a:'C',
+ x:'牌号开头的 Z 表示"铸造"。ZAlSi12 是含硅约 12% 的铸造铝硅合金，俗称硅铝明（ZL102）。',k:'Z = 铸。'},
+{t:'s',c:10,q:'下列高分子材料中，属于热固性塑料的是',o:['聚乙烯','环氧树脂','聚丙烯','聚氯乙烯'],a:'B',
+ x:'热固性塑料固化后加热不再软化，如环氧树脂、酚醛树脂。聚乙烯、聚丙烯、聚氯乙烯加热会软化，可以反复成形，是热塑性塑料。',k:'"聚"字开头多为热塑性，环氧、酚醛是热固性。'},
+{t:'s',c:10,q:'陶瓷材料的主要结合键类型是',o:['金属键','共价键+离子键','氢键','范德华力'],a:'B',
+ x:'陶瓷以共价键和离子键结合，结合力强，所以硬度高、耐高温、耐腐蚀，但很脆。',k:'陶瓷 = 共价键 + 离子键。'},
+{t:'s',c:10,q:'纤维增强复合材料中，纤维的主要作用是',o:['传递载荷','保护纤维','降低成本','改善成型性'],a:'A',
+ x:'纤维是增强相，强度和模量都高，负责承担载荷。基体的作用是把纤维粘在一起、把载荷传给纤维，并保护纤维。',k:'纤维扛力，基体粘接和保护。'},
+{t:'s',c:11,q:'下列关于砂型铸造的特点描述中，错误的是',o:['适应性广，几乎适用于所有合金和各种尺寸、形状的铸件','铸件精度高，表面粗糙度低，无需后续加工','原材料来源广泛，成本较低','生产周期较长，铸件内部易产生缩孔、缩松等缺陷'],a:'B',
+ x:'砂型铸造的铸件精度低、表面粗糙，一般还要切削加工。注意题目问的是"错误的"。',k:'砂型铸造：便宜、通用，但粗糙。'},
+{t:'s',c:11,q:'自由锻件的形状和尺寸主要由（ ）控制',o:['模具的形状','工人的操作技术和工具的形状','金属的塑性变形能力','压力机的吨位'],a:'B',
+ x:'自由锻不用成形模具，形状和尺寸靠工人操作和通用工具控制，所以精度低，适合单件小批量。模锻才靠模具形状。',k:'自由锻靠人，模锻靠模。'},
+{t:'s',c:11,q:'下列焊接方法中，属于熔化焊的是',o:['电阻焊','摩擦焊','氩弧焊','钎焊'],a:'C',
+ x:'氩弧焊用电弧把母材熔化，是熔化焊（电弧焊的一种）。电阻焊、摩擦焊靠加压，属于压力焊；钎焊只熔化钎料，不熔化母材。',k:'熔化焊、压力焊、钎焊三大类。'},
+{t:'s',c:11,q:'板料冲压中落料和冲孔的主要区别在于',o:['落料是冲下零件，冲孔是冲去废料','落料是冲去废料，冲孔是冲下零件','落料使用凹模，冲孔使用凸模','落料适用于薄板，冲孔适用于厚板'],a:'A',
+ x:'落料：冲下来的那块是要的零件。冲孔：冲下来的是废料，留下带孔的板才是零件。',k:'落料要"落下来的"，冲孔要"留下来的"。'},
+{t:'s',c:12,q:'下列哪种现象不属于机械零件的失效形式？',o:['轴的疲劳断裂','齿轮的齿面磨损','螺栓的预紧力不足','弹簧的弹性变形过大'],a:'C',
+ x:'失效是零件本身丧失规定功能：断裂、磨损、过量变形（包括弹性变形过大）。预紧力不足是装配问题，不是零件本身失效。',k:'失效三类：变形、断裂、表面损伤。'},
+{t:'s',c:12,q:'某机床主轴承受交变载荷和冲击载荷，选材时首要考虑的材料性能是',o:['硬度','疲劳强度','导热性','铸造性能'],a:'B',
+ x:'交变载荷下最主要的失效形式是疲劳断裂，所以首先要考虑疲劳强度。',k:'看到"交变载荷"就想疲劳强度。'},
+{t:'s',c:12,q:'机械零件选材的首要步骤是',o:['分析零件的工作条件','确定热处理工艺','选择材料牌号','进行经济性评估'],a:'A',
+ x:'选材的顺序：分析工作条件 → 找出失效形式 → 确定性能要求 → 选材 → 定工艺。第一步是分析工作条件。',k:'先看它干什么活，再决定用什么料。'},
+
+// ===== 多选 32 =====
+{t:'m',c:0,q:'以下属于黑色金属材料的有？',o:['碳钢','合金钢','铸铁','铜合金'],a:'ABC',
+ x:'碳钢、合金钢、铸铁都是铁基合金，属于黑色金属。铜合金是有色金属。',k:'黑色 = 钢 + 铸铁。'},
+{t:'m',c:0,q:'根据基体材料不同，复合材料可分为？',o:['金属基复合材料','陶瓷基复合材料','聚合物基复合材料','纤维增强复合材料'],a:'ABC',
+ x:'按基体分：金属基、陶瓷基、聚合物基。"纤维增强"说的是增强相的形状，是按增强相分类，不是按基体分。',k:'问基体，就选带"基"字的。'},
+{t:'m',c:1,q:'关于疲劳描述正确的是',o:['疲劳断裂是脆性断裂','疲劳对缺陷特别敏感','疲劳断裂都是突然发生的','疲劳断裂是静载荷条件下的断裂'],a:'ABC',
+ x:'疲劳在交变（动）载荷下发生，应力低于屈服强度，断前没有明显变形，属于脆性断裂，突然发生，对表面缺陷特别敏感。D 错在"静载荷"。',k:'疲劳：交变载荷、突然、脆断、怕缺陷。'},
+{t:'m',c:1,q:'关于屈服强度描述正确的是',o:['是零件设计的重要依据','是材料断裂前的最大应力','没有明显屈服现象的可用条件屈服','应力-应变曲线最高点对应材料的屈服强度'],a:'AC',
+ x:'屈服强度是开始塑性变形的应力，是设计依据；没有明显屈服的材料用条件屈服强度 R_p0.2。B 和 D 说的"最大应力""最高点"都是抗拉强度。',k:'屈服 = 开始变形（设计用）；抗拉 = 最高点。'},
+{t:'m',c:2,q:'下面的缺陷中属于面缺陷的是',o:['空位','亚晶界','位错','小角度晶界'],a:'BD',
+ x:'亚晶界由位错排列而成，属于小角度晶界，两者都是面缺陷。空位是点缺陷，位错是线缺陷。',k:'面缺陷：晶界、亚晶界（小角度晶界）。'},
+{t:'m',c:2,q:'下面的缺陷中不属于线缺陷的是',o:['空位','间隙原子','晶界','位错'],a:'ABC',
+ x:'线缺陷只有位错。空位、间隙原子是点缺陷，晶界是面缺陷。注意题目问的是"不属于"。',k:'线缺陷 = 位错。'},
+{t:'m',c:3,q:'下列说法中正确的是',o:['凡是由液体凝固成固体的过程都是凝固过程','纯金属结晶时，冷却速度越快，实际结晶温度越接近理论结晶温度','固溶体的强度和硬度与溶质基本相同','晶粒度级数数值越大，晶粒越细'],a:'AD',
+ x:'A 是凝固的定义，对。B 冷得越快，实际温度离理论温度越远。C 固溶体晶格跟溶剂相同，性能也不等于溶质。D 晶粒度级数越大，晶粒越细，对。',k:'级数越大越细；冷得越快离理论温度越远。'},
+{t:'m',c:3,q:'二元合金相图的基本类型包括',o:['二元匀晶相图','二元共晶相图','二元包晶相图','铁碳合金相图'],a:'ABC',
+ x:'基本类型就三种：匀晶、共晶、包晶。铁碳相图是由它们组合起来的复杂相图，不是基本类型。',k:'基本类型：匀、共、包。'},
+{t:'m',c:3,q:'杠杆定律可以用来计算相图中',o:['任意温度下两相的相对量','任意温度下两种组织的相对量','三种组织的相对量','三相的相对量'],a:'AB',
+ x:'杠杆只有两头，只能算两样东西的比例：两相或两种组织都行；三相、三种组织不行。',k:'杠杆两头，只算两样。'},
+{t:'m',c:4,q:'碳含量为 1.2% 的铁碳合金在结晶反应结束后，其组织组成物为',o:['铁素体','珠光体','二次渗碳体','莱氏体'],a:'BC',
+ x:'1.2% 在 0.77–2.11% 之间，是过共析钢，室温组织为珠光体 P + 二次渗碳体 Fe₃CⅡ。',k:'过共析钢：P + Fe₃CⅡ。'},
+{t:'m',c:4,q:'碳含量为 3.5% 的铁碳合金在结晶反应结束后，其组织组成物为',o:['铁素体','珠光体','二次渗碳体','变态莱氏体'],a:'BCD',
+ x:'3.5% 在 2.11–4.3% 之间，是亚共晶白口铁，室温组织为 P + Fe₃CⅡ + Ld′。',k:'亚共晶白口铁：P + Fe₃CⅡ + Ld′。'},
+{t:'m',c:4,q:'碳含量为 5.0% 的铁碳合金在结晶反应结束后，其组织组成物为',o:['铁素体','珠光体','一次渗碳体','变态莱氏体'],a:'CD',
+ x:'5.0% 在 4.3–6.69% 之间，是过共晶白口铁，室温组织为一次渗碳体 Fe₃CⅠ + 变态莱氏体 Ld′。',k:'过共晶白口铁：Fe₃CⅠ + Ld′。'},
+{t:'m',c:5,q:'片状马氏体是',o:['高碳马氏体','低碳马氏体','越后形成的马氏体片越小','马氏体片互呈一定角度'],a:'ACD',
+ x:'片状马氏体出现在高碳钢中。先形成的片贯穿整个晶粒，后形成的片被分割得越来越小，片与片之间互成一定角度。低碳钢形成的是板条马氏体。',k:'低碳板条，高碳片状。'},
+{t:'m',c:5,q:'钢退火的目的是',o:['调整切削加工硬度','细化晶粒','为最终热处理组织做准备','提高钢的强度、硬度'],a:'ABC',
+ x:'退火是预备热处理：调整硬度便于切削、细化晶粒、均匀成分、消除应力，为淬火做组织准备。提高强度硬度不是退火的目的。',k:'退火 = 打基础，不是为了变强。'},
+{t:'m',c:5,q:'钢的正火与退火相比',o:['冷却速度慢','加热温度高','组织片层间距小','钢的力学性能没有变化'],a:'BC',
+ x:'正火加热到 Ac₃ 或 Accm 以上（过共析钢也要完全奥氏体化，比球化退火温度高），在空气中冷却，比炉冷快，得到的珠光体片层更细，强度硬度更高。',k:'正火：温度高一点、冷得快一点、片层细一点、更硬一点。'},
+{t:'m',c:6,q:'FCC 晶体中 (111) 滑移面上的所有对应滑移方向有（数字上带横线表示负号）',o:['[1 1 0]','[1 1̄ 0]','[1 0 1̄]','[0 1 1̄]'],a:'BCD',
+ x:'FCC 的滑移面是 {111}，滑移方向是 <110>。方向要在 (111) 面内，必须满足 h + k + l = 0：[1 −1 0]、[1 0 −1]、[0 1 −1] 都满足；[1 1 0] 的和是 2，不在这个面上。',k:'方向在面上 ⇔ 指数点积为 0。'},
+{t:'m',c:6,q:'以下属于主要残余应力种类的有',o:['宏观范围内自相平衡的残存内应力','产生于金属晶粒或亚晶粒间相互平衡的残存内应力','由于晶格畸变而产生的残存内应力','在外加作用力下产生的内应力'],a:'ABC',
+ x:'残余内应力分三类：第一类宏观内应力、第二类晶粒间内应力、第三类晶格畸变应力（占绝大部分）。D 是外力造成的，外力去掉就没了，不叫"残余"。',k:'残余应力三类：宏观、晶粒间、晶格畸变。'},
+{t:'m',c:6,q:'影响再结晶温度的因素主要有',o:['变形量','原始晶粒度','化学成分','加热速度和保温时间'],a:'ABCD',
+ x:'变形量越大、原始晶粒越细、纯度越高，再结晶温度越低；加热速度和保温时间也有影响。四个全选。',k:'全选题：变形量、晶粒度、成分、加热时间。'},
+{t:'m',c:6,q:'热变形加工可以消除的铸态金属缺陷包括',o:['气孔','疏松','部分偏析','等轴晶粒'],a:'ABC',
+ x:'热加工能把气孔、疏松压合，改善部分偏析，把粗大的铸态晶粒打碎细化。等轴晶粒是正常组织，不是缺陷。',k:'热加工：压气孔、压疏松、改偏析、细晶粒。'},
+{t:'m',c:7,q:'下列材料可用于制造刀具的有',o:['T12A','9SiCr','W18Cr4V','40CrMnMo'],a:'ABC',
+ x:'T12A 碳素工具钢、9SiCr 低合金刃具钢、W18Cr4V 高速钢都能做刀具。40CrMnMo 是中碳调质钢，用于轴类结构件。',k:'刀具：T 字头、9SiCr、W18Cr4V。'},
+{t:'m',c:7,q:'下列材料可用于制造热作模具的有',o:['CrWMn','5CrMnMo','Cr12','3Cr2W8V'],a:'BD',
+ x:'热作模具（锻模、压铸模）要高温强度和韧性，用中碳合金钢：5CrMnMo、5CrNiMo、3Cr2W8V。CrWMn、Cr12 是冷作模具钢。',k:'热模中碳（5、3 开头），冷模高碳（Cr12、CrWMn）。'},
+{t:'m',c:7,q:'下列材料可用于制造冷作模具的有',o:['CrWMn','5CrMnMo','Cr12','3Cr2W8V'],a:'AC',
+ x:'冷作模具（冲模）要高硬度、高耐磨，用高碳合金钢：Cr12、Cr12MoV、CrWMn。',k:'冷模高碳，热模中碳。'},
+{t:'m',c:7,q:'下列材料可用于制造量具的有',o:['T12A','CrWMn','GCr15','9SiCr'],a:'ABCD',
+ x:'量具要高硬度、耐磨、尺寸稳定，这四种高碳钢都可以用。',k:'量具全选：T12A、CrWMn、GCr15、9SiCr。'},
+{t:'m',c:10,q:'陶瓷材料的主要性能特点包括',o:['高硬度','良好的耐腐蚀性','高韧性','低导热性'],a:'ABD',
+ x:'陶瓷硬度高、耐腐蚀、耐高温、导热性低，但韧性很差（脆）。',k:'陶瓷：又硬又耐，就是脆。'},
+{t:'m',c:10,q:'下列属于复合材料的是',o:['玻璃钢','铝合金','碳纤维增强环氧树脂','陶瓷基复合材料'],a:'ACD',
+ x:'玻璃钢 = 玻璃纤维 + 树脂，是复合材料。铝合金是金属合金，组元在原子层面溶合，不是复合材料。',k:'复合材料要有基体 + 增强相两种材料。'},
+{t:'m',c:11,q:'下列属于特种铸造方法的有',o:['熔模铸造','金属型铸造','压力铸造','砂型铸造'],a:'ABC',
+ x:'砂型铸造是普通铸造。特种铸造包括熔模、金属型、压力、离心、低压铸造等。',k:'除了砂型，都是特种铸造。'},
+{t:'m',c:11,q:'与自由锻相比，模锻的优点有',o:['锻件精度高，表面质量好','生产效率高','材料利用率高','设备投资少，适用于单件小批量生产'],a:'ABC',
+ x:'模锻要专用模具，设备投资大，适合大批量。D 说的是自由锻的特点。',k:'模锻：精、快、省料，但贵。'},
+{t:'m',c:11,q:'下列焊接方法中，属于电弧焊的有',o:['焊条电弧焊','埋弧焊','气体保护焊','电阻焊'],a:'ABC',
+ x:'焊条电弧焊、埋弧焊、气体保护焊（氩弧焊、CO₂ 焊）都靠电弧加热。电阻焊靠电阻热加压，属于压力焊。',k:'名字里有"弧"或"气体保护"的是电弧焊。'},
+{t:'m',c:12,q:'导致机械零件失效的主要原因包括？',o:['材料性能不满足使用要求','加工工艺不当','设计不合理','使用维护不当'],a:'ABCD',
+ x:'失效原因四方面：设计、材料、加工、使用维护，全选。',k:'失效原因：设计、材料、工艺、使用。'},
+{t:'m',c:12,q:'下列属于材料工艺性能的有？',o:['焊接性能','切削加工性能','热处理性能','耐腐蚀性'],a:'ABC',
+ x:'工艺性能指加工的难易：铸造、锻造、焊接、切削、热处理性能。耐腐蚀性是化学性能，属于使用性能。',k:'工艺性能 = 好不好加工。'},
+{t:'m',c:12,q:'手用丝锥和冷作模具选材时共同考虑的性能有？',o:['高硬度','高耐磨性','良好的红硬性','足够的韧性'],a:'ABD',
+ x:'两者都要高硬度、高耐磨和足够韧性。红硬性是高温下保持硬度的能力，高速切削刀具才需要；手用丝锥速度低，冷作模具也不发热。',k:'不发热就不用考虑红硬性。'},
+{t:'m',c:12,q:'机床主轴选材时需要考虑的因素有？',o:['良好的综合力学性能','轴颈处的高硬度和耐磨性','材料的锻造性能','材料的焊接性能'],a:'ABC',
+ x:'主轴要综合力学性能好，轴颈等摩擦部位要硬而耐磨，毛坯要锻造成形。主轴不需要焊接。',k:'主轴：锻造成形，不焊。'},
+
+// ===== 判断 39 =====
+{t:'j',c:0,q:'以高分子化合物为主要组分的材料称为高分子材料。',a:true,x:'这就是高分子材料的定义，比如塑料、橡胶、合成纤维。',k:'定义题，照记。'},
+{t:'j',c:1,q:'金属在发生脆性断裂之前没有明显的屈服现象。',a:true,x:'脆性断裂说断就断，断前不会先屈服、变形，比如铸铁、玻璃。',k:'脆断 = 没预警。'},
+{t:'j',c:1,q:'通过合金化和热处理可以改变金属材料的弹性模量。',a:false,x:'弹性模量 E 取决于原子间结合力，是材料天生的属性。合金化和热处理能改变强度硬度，但基本改不了 E。钢怎么处理 E 都在 200 GPa 左右。',k:'E 改不了，想提高刚度只能换材料或加粗。'},
+{t:'j',c:1,q:'弹性极限是发生塑性变形时能承受的最大应力。',a:false,x:'弹性极限是只发生弹性变形（松手能恢复）时能承受的最大应力，超过它才开始塑性变形。题目把"弹性"偷换成了"塑性"。',k:'弹性极限 = 弹性阶段的终点。'},
+{t:'j',c:1,q:'工程中塑性指标通常不直接用于设计计算。',a:true,x:'设计计算用屈服强度。伸长率、断面收缩率用来保证安全（过载先变形）和加工成形，不直接代进公式。',k:'设计看屈服，塑性管安全。'},
+{t:'j',c:1,q:'洛氏硬度可以测量从极软到极硬材料的硬度。',a:true,x:'洛氏硬度有 HRA、HRB、HRC 等多个标尺，换压头和载荷，就能测不同硬度范围的材料。',k:'洛氏换标尺，软硬都能测。'},
+{t:'j',c:2,q:'体心立方晶格的空隙比面心立方晶格的空隙大。',a:false,x:'这里说的是单个空隙的大小。BCC 空隙数量多但每个都小，FCC 单个空隙更大，所以 γ-Fe（FCC）溶碳 2.11%，远大于 α-Fe（BCC）的 0.0218%。',k:'面心的"坑"大，能装更多碳。'},
+{t:'j',c:2,q:'固溶体的晶体结构与溶剂相同。',a:true,x:'溶质溶进溶剂晶格，晶格还是溶剂的。比如奥氏体是碳溶进 γ-Fe，晶格仍是面心立方。',k:'溶剂说了算。'},
+{t:'j',c:3,q:'相图测定的过程中，配制的合金数目越多，测定的相图就越精确。',a:true,x:'相图是配多种成分的合金逐个测温度点、再连线得到的。点越多，连出的线越准。',k:'点越多，线越准。'},
+{t:'j',c:3,q:'只有共晶成分的合金才能发生共晶反应。',a:false,x:'成分落在共晶线范围内的合金都会发生共晶反应，只是共晶成分全部反应、其他成分部分反应。铁碳相图里 2.11–6.69% 的合金都会发生共晶反应。',k:'看到"只有……才……"大多是错的。'},
+{t:'j',c:4,q:'奥氏体是具有体心立方晶格的间隙固溶体。',a:false,x:'奥氏体是碳溶于 γ-Fe 形成的间隙固溶体，γ-Fe 是面心立方。体心立方的是铁素体（α-Fe）。',k:'奥氏体面心，铁素体体心。'},
+{t:'j',c:4,q:'随碳含量增加，铁碳合金的强度和硬度升高而塑性和韧性降低。',a:false,x:'硬度一直升高，但强度在含碳约 0.9% 以后会因为出现网状二次渗碳体而下降，所以"强度升高"不全对。',k:'强度到 0.9% 就掉头，硬度一直涨。'},
+{t:'j',c:4,q:'共晶成分的铸铁其液态合金的流动性好，是铸造性能良好的铁碳合金。',a:true,x:'共晶成分恒温结晶、熔点最低、结晶区间为零，流动性最好，缩孔集中，铸造性能最好。',k:'铸造选共晶。'},
+{t:'j',c:4,q:'钢加热到高温可获得塑性良好的单相奥氏体组织，具有良好的可锻性能。',a:true,x:'奥氏体是面心立方，塑性好、强度低，所以锻造都在奥氏体区进行。',k:'锻造在奥氏体区。'},
+{t:'j',c:5,q:'钢的淬透性高，则其淬透层的深度也越大。',a:true,x:'淬透性就是获得淬硬层深度的能力，淬透性越高，淬透层越深。',k:'淬透性看深度，淬硬性看硬度。'},
+{t:'j',c:5,q:'感应加热淬火后表层马氏体细，工件硬度高脆性低。',a:true,x:'感应加热速度快、时间短，奥氏体晶粒来不及长大，淬火后得到细马氏体，硬度比普通淬火略高，脆性较低。',k:'快速加热 → 细晶 → 硬而不脆。'},
+{t:'j',c:5,q:'工件渗碳后可以进行热处理，也可以不进行热处理。',a:false,x:'渗碳只是让表面含碳量升高，必须再淬火 + 低温回火，表面才能变硬耐磨。渗氮才不需要再淬火。',k:'渗碳后必须淬火 + 低温回火。'},
+{t:'j',c:5,q:'低温气体碳氮共渗时间短，工件变形小。',a:true,x:'低温碳氮共渗（软氮化）以渗氮为主，温度低、时间短，渗后不用淬火，所以变形很小。',k:'温度低、时间短 → 变形小。'},
+{t:'j',c:6,q:'实际金属在发生塑性变形时，晶粒往往是分批、逐步发生变形。',a:true,x:'多晶体中各晶粒位向不同，位向有利的先滑移，其余的随后跟上，所以是分批、逐步变形的。',k:'多晶体分批变形。'},
+{t:'j',c:6,q:'回复阶段金属的晶粒尺寸发生细化，残余应力大幅降低。',a:false,x:'回复阶段晶粒大小不变，只是残余应力大幅降低。晶粒重新形成是再结晶阶段的事。',k:'回复不动晶粒。'},
+{t:'j',c:6,q:'热塑性变形后，在加工硬化作用下，材料硬度大幅提高。',a:false,x:'热加工是在再结晶温度以上进行的，加工硬化随即被再结晶消除，所以没有加工硬化。',k:'热加工没有加工硬化。'},
+{t:'j',c:8,q:'铸铁是碳含量大于 2.11% 的铁碳合金且含有 Si、Mn 和其他一些杂质元素。',a:true,x:'2.11% 是钢和铸铁的分界。铸铁中还含有较多 Si、Mn、S、P 等元素。',k:'2.11 以上是铸铁。'},
+{t:'j',c:8,q:'石墨本身的强度和塑性非常低。',a:true,x:'石墨强度、塑性几乎为零，在铸铁里相当于一个个"小裂纹"，所以石墨形态决定铸铁性能。',k:'石墨 ≈ 裂纹。'},
+{t:'j',c:8,q:'第一阶段石墨化：PSK 线以上发生的石墨化过程。',a:false,x:'石墨化的分界线是稳定系的共析线 P′S′K′，不是 PSK。题目在线的名称上做了手脚。',k:'石墨化看带撇的线：P′S′K′。'},
+{t:'j',c:8,q:'第一阶段石墨化影响到铸铁室温组织。',a:false,x:'铸铁的基体组织（F、F + P、P）主要由第二阶段（共析阶段）石墨化决定。教材判这句为错。',k:'基体看第二阶段。'},
+{t:'j',c:8,q:'铸铁与钢具有相同的基体组织，主要有铁素体、珠光体及铁素体加珠光体三类。',a:true,x:'铸铁可以看成"钢的基体 + 石墨"，基体有 F、P、F + P 三类。',k:'铸铁 = 钢基体 + 石墨。'},
+{t:'j',c:8,q:'铸铁中石墨的结晶过程叫做石墨化过程。',a:true,x:'定义题。石墨化就是碳以石墨形式析出的过程。',k:'定义题。'},
+{t:'j',c:8,q:'P′S′K′ 线以下发生的石墨化过程为第一阶段石墨化。',a:false,x:'P′S′K′ 线以上的是第一阶段，以下的是第二阶段。题目把上下说反了。',k:'线上第一，线下第二。'},
+{t:'j',c:9,q:'黑色金属主要是指铸铁，钢的表面呈亮白色，因此不属于黑色金属。',a:false,x:'黑色金属指铁及铁基合金，钢和铸铁都是。分类看成分，不看颜色。',k:'钢也是黑色金属。'},
+{t:'j',c:9,q:'纯铝的主要用途是制作导线和配制铝合金。',a:true,x:'纯铝导电性好但强度低，主要用来做导线、配制铝合金。',k:'纯铝：导线 + 配合金。'},
+{t:'j',c:9,q:'防锈铝的工艺特点是塑性及焊接性好，常用拉延法制造各种高耐腐蚀性的薄板容器。',a:true,x:'防锈铝（Al-Mn、Al-Mg）不能热处理强化，但耐蚀、塑性和焊接性好，常做油箱、容器。',k:'防锈铝：耐蚀、好焊、不能热处理强化。'},
+{t:'j',c:9,q:'铝合金的时效强化效果只与加热温度有关。',a:false,x:'时效效果和时效温度、时效时间都有关。题目里的"只"字是陷阱。',k:'时效看温度 + 时间。'},
+{t:'j',c:9,q:'青铜是以锌和镍作为主要合金元素的铜合金。',a:false,x:'以锌为主是黄铜，以镍为主是白铜。青铜是除锌、镍以外的其他元素为主，如锡青铜、铝青铜。',k:'黄铜锌，白铜镍，其余叫青铜。'},
+{t:'j',c:9,q:'轴承合金需要具有较高的减磨性和较高的抗压强度和疲劳强度，对导热性和铸造性能要求不高。',a:false,x:'轴承合金要有良好的导热性（散掉摩擦热）和铸造性能（便于浇铸轴瓦），后半句错了。',k:'轴承合金要导热、好铸。'},
+{t:'j',c:10,q:'复合材料的性能一定优于其组成相的性能。',a:false,x:'复合是为了取长补短，并不保证每项性能都超过每个组成相。"一定"太绝对。',k:'看到"一定"多半错。'},
+{t:'j',c:10,q:'陶瓷基复合材料可以有效改善陶瓷材料的脆性。',a:true,x:'在陶瓷中加纤维或晶须，能阻挡裂纹扩展，明显提高韧性。',k:'陶瓷加纤维 → 增韧。'},
+{t:'j',c:11,q:'金属的塑性变形是指在外力作用下，金属材料发生永久变形而不引起破坏的能力。',a:true,x:'塑性就是产生永久变形而不破坏的能力，教材判对。',k:'塑性 = 变形不破。'},
+{t:'j',c:12,q:'零件发生塑性变形后即使仍能工作也属于失效。',a:true,x:'塑性变形意味着零件已失去原设计的尺寸和精度，即使还能转，也算失效。',k:'变形了就算失效。'},
+{t:'j',c:12,q:'选材时只需要考虑材料的使用性能，不需要考虑工艺性能。',a:false,x:'选材三原则：使用性能（首要）、工艺性能、经济性，三者都要考虑。',k:'选材三原则：使用、工艺、经济。'}
+];
+
+// ===== 主观题 13 =====
+// pts 的分值是按题目要求拆分的建议分配，不是老师给的评分标准
+window.S = [
+{id:1,en:true,title:'铁碳相图综合题',
+ q:'1) Please draw the simplified Fe-Fe₃C phase diagram.\n2) Write down the Eutectic and Eutectoid reactions.\n3) Please draw the cooling curve of the alloy with wC = 0.4%.\n4) Please calculate the microstructure and phase amount (fraction) of the alloy with wC = 1.2% at room temperature.',
+ cn:'画简化铁碳相图；写共晶、共析反应式；画 0.4%C 合金冷却曲线；算 1.2%C 合金室温组织和相的含量。',
+ ans:['q1-ans'],
+ pts:[
+  [2,'画出简化 Fe-Fe₃C 相图轮廓：液相线 ACD、固相线 AECF、GS、ES、PQ、共晶线 ECF、共析线 PSK，并标出各相区（L、A、F、Fe₃C 及两相区）'],
+  [1,'标出关键点：C(1148℃, 4.3%)、E(2.11%)、S(727℃, 0.77%)、P(0.0218%)、K/F/D(6.69%)、G(912℃)'],
+  [1,'共晶反应：L(4.3%) →1148℃→ A(2.11%) + Fe₃C，产物莱氏体 Ld'],
+  [1,'共析反应：A(0.77%) →727℃→ F(0.0218%) + Fe₃C，产物珠光体 P'],
+  [1,'0.4%C 冷却曲线：1–2 段 L→A（缓），2–3 段 A 冷却（陡），3–4 段 A→F（缓）'],
+  [1,'727℃ 处画水平平台，标 A→P，室温组织 F + P'],
+  [1.5,'组织：P + Fe₃CⅡ；Fe₃CⅡ = (1.2−0.77)/(6.69−0.77) = 7.3%，P = 92.7%'],
+  [1.5,'相：F + Fe₃C；F = (6.69−1.2)/6.69 = 82.1%，Fe₃C = 17.9%']],
+ x:'这道题是铁碳相图最常见的四连问。算组织时杠杆两端取 0.77（P）和 6.69（Fe₃CⅡ）；算相时两端取 0（室温 F）和 6.69（Fe₃C）。老师答案里铁素体取 0，所以分母直接写 6.69。冷却曲线：有转变的段画缓，恒温转变画水平，没有转变画陡。',
+ k:'四个数：0.0218、0.77、2.11、4.3、6.69；两个温度：727、1148。'},
+{id:2,en:true,title:'共析钢连续冷却组织',
+ q:'When the eutectoid steel was cooled by continuously cooling at different rates, what kinds of microstructure would be obtained? (Cooling rate A–E → Microstructure)',
+ cn:'共析钢以不同速率连续冷却，A–E 各得到什么组织？',
+ fig:['q2-fig'],
+ pts:[
+  [2,'A：Pearlite (P)，随炉缓冷，冷速最慢'],
+  [2,'B：Sorbite (S)，空冷（正火）'],
+  [2,'C：T + M + A′，冷速较快（图中标为油淬），只穿过转变开始线'],
+  [2,'D：M + A′，冷速快（水淬），完全避开珠光体转变区'],
+  [2,'E：M + A′，临界冷却速度 Vk']],
+ x:'沿冷却线往下看：完整穿过珠光体区 → 珠光体类（越慢越粗：P → S）；只穿过开始线就碰到中止线 → 一部分托氏体 + 剩余奥氏体变马氏体；完全不碰 → 马氏体 + 残余奥氏体。E 是临界冷却速度，刚好擦过鼻尖。老师答案写 C 为"风冷"，图上标的是 Oil quench，组织答案一样。',
+ k:'炉冷 P → 空冷 S → 油冷 T+M+A′ → 水冷 M+A′。共析钢连续冷却得不到贝氏体。'},
+{id:3,en:true,title:'C 曲线与冷却路线',
+ q:'Please draw the C curves of the eutectoid composition steel (0.77%) and draw the cooling paths to obtain these microstructures: 1) S  2) T+M+A′  3) BL  4) M+A′  5) T+BL+M+A′',
+ cn:'画共析钢 C 曲线，并画出得到：1) 索氏体 2) 托氏体+马氏体+残余奥氏体 3) 下贝氏体 4) 马氏体+残余奥氏体 5) 托氏体+下贝氏体+马氏体+残余奥氏体 的冷却路线。',
+ ans:['q3-ans'],
+ pts:[
+  [2,'画出 C 曲线：转变开始线、结束线，鼻尖约 550℃，A₁、Ms、Mf 三条横线，并标注 P、B、M 区'],
+  [1.6,'1) S：在 600–680℃ 区间完整穿过开始线和结束线'],
+  [1.6,'2) T+M+A′：只穿过开始线（550–600℃），不到结束线就冷到 Ms 以下'],
+  [1.6,'3) BL：快冷避开鼻尖，在 350℃–Ms 之间水平等温，穿过结束线'],
+  [1.6,'4) M+A′：冷速大于 Vk，从鼻尖左侧直接冷到 Ms 以下'],
+  [1.6,'5) T+BL+M+A′：先在托氏体区穿过开始线，再在下贝氏体区等温一段（不到结束线），最后冷到 Ms 以下']],
+ x:'停在哪个温度，就得到哪个温度的组织；穿过结束线就全部转变，只穿过开始线就是部分转变，剩下的奥氏体冷到 Ms 以下变成马氏体 + 残余奥氏体。下贝氏体必须用等温（水平线），连续冷却得不到。',
+ k:'A₁–680 P，680–600 S，600–550 T，550–350 B上，350–Ms B下，Ms 以下 M。'},
+{id:4,en:true,title:'预备热处理选择',
+ q:'Please give reasonable Annealing (or Normalizing) methods for these steels as preparation heat-treatment.\n1) 40 steel for gear  2) T10 steel for milling cutter  3) Q420 for welding structure  4) casting steel for engine block  5) 20 steel for gear',
+ cn:'为以下钢选择合理的退火（或正火）作为预备热处理。',
+ pts:[
+  [2,'1) 40 钢齿轮：Normalizing 或 Full annealing（或 Isothermal annealing）——中碳钢，细化晶粒、调整硬度'],
+  [2,'2) T10 铣刀：Spheroidization annealing 球化退火——高碳工具钢，得粒状珠光体，降硬度，为淬火做准备'],
+  [2,'3) Q420 焊接结构：Stress relief annealing 去应力退火——消除焊接残余应力'],
+  [2,'4) 铸钢发动机缸体：Homogenization annealing + Full annealing——先消除成分偏析，再细化粗大铸态组织'],
+  [2,'5) 20 钢齿轮：Normalizing 正火——低碳钢退火太软，正火提高硬度改善切削']],
+ x:'按含碳量和用途选：低碳钢 → 正火；中碳钢 → 正火或完全退火；高碳钢（工具钢、轴承钢）→ 球化退火；焊接件 → 去应力退火；铸件有偏析 → 均匀化退火 + 完全退火。',
+ k:'低碳正火，中碳完全退火/正火，高碳球化，焊件去应力，铸件均匀化。'},
+{id:5,en:true,title:'低碳钢应力-应变曲线',
+ q:'Please draw the stress-strain (σ-ε) curve of low carbon steel, and mark σe, σs and σb.',
+ cn:'画低碳钢应力-应变曲线，标出 σe、σs、σb。',
+ ans:['q5-ans'],
+ pts:[
+  [2,'坐标轴（σ 纵轴、ε 横轴）+ 起始直线段（弹性阶段，O→e）'],
+  [2,'屈服阶段：e→s 后出现锯齿状平台'],
+  [2,'强化阶段：曲线上升到最高点 b'],
+  [1,'颈缩阶段：从 b 下降到断裂点 k'],
+  [3,'标出 σe（弹性极限，e 点）、σs（屈服强度，s 点）、σb（抗拉强度，最高点 b），各 1 分']],
+ x:'低碳钢的拉伸曲线分四段：弹性、屈服、强化、颈缩断裂。σe 在直线段末端，σs 在屈服平台，σb 在曲线最高点。',
+ k:'弹 → 屈 → 强 → 颈；e、s、b 依次升高。'},
+{id:6,en:true,title:'BCC 与 FCC 晶胞',
+ q:'Please draw the unit cell of BCC and FCC crystal structure, and give lattice constant, number of atoms per unit cell, and the APF of both.',
+ cn:'画体心立方、面心立方晶胞，给出晶格常数、晶胞原子数、致密度（APF）。',
+ ans:['q6-bcc','q6-fcc'],
+ pts:[
+  [2,'画 BCC 晶胞：8 个角 + 体心 1 个原子'],
+  [2,'画 FCC 晶胞：8 个角 + 6 个面心原子'],
+  [2,'晶格常数：两者都是 a = b = c，α = β = γ = 90°（立方晶系）'],
+  [2,'晶胞原子数：BCC = 2，FCC = 4'],
+  [2,'致密度 APF：BCC = 0.68，FCC = 0.74']],
+ x:'原子数：BCC 8×1/8 + 1 = 2；FCC 8×1/8 + 6×1/2 = 4。补充（可加分）：BCC 原子半径 r = √3a/4，FCC r = √2a/4。',
+ k:'体 2 面 4；0.68 和 0.74。'},
+{id:7,en:true,title:'纯铁冷却曲线',
+ q:'Please draw the cooling curve of the pure iron, and give the allotropy transformations.',
+ cn:'画纯铁冷却曲线，写出同素异构转变。',
+ ans:['q7-ans'],
+ pts:[
+  [2,'曲线形状：陡降段 + 三个水平平台（纯金属转变都是恒温的）'],
+  [2,'1538℃：L → δ-Fe（结晶）'],
+  [2,'1394℃：δ-Fe（BCC）→ γ-Fe（FCC）'],
+  [2,'912℃：γ-Fe（FCC）→ α-Fe（BCC）'],
+  [2,'写出转变式：δ-Fe ⇌(1394℃) γ-Fe ⇌(912℃) α-Fe，并注明晶格类型']],
+ x:'纯金属的转变都在恒温下进行，所以每个转变都是水平平台。同素异构转变是钢能热处理的根本原因。',
+ k:'1538 结晶，1394 δ→γ，912 γ→α。'},
+{id:8,title:'C616 车床主轴',
+ q:'C616 车床主轴工作时承受交变弯曲应力与扭转应力，载荷、转速均不高，冲击较弱；主轴大端的内锥孔、外锥体需频繁与卡盘、顶尖接触摩擦；花键部位与齿轮发生相对滑动，易磨损；主轴在滚动轴承中运转，轴颈硬度 220–250HBW。根据服役条件选材，确定热处理工艺及组织，制定完整加工工艺路线。',
+ fig:['q8-fig'],
+ pts:[
+  [1.5,'选材：45 钢（载荷不高、冲击小，中碳钢足够；价格低、加工性好）'],
+  [1.5,'预备热处理：正火（或完全退火），组织 F + S（F + P）'],
+  [2,'最终热处理（整体）：调质处理，组织回火索氏体 S回，硬度 220–250HBW'],
+  [2,'局部（锥孔、外锥体、花键）：感应加热表面淬火 + 低温回火；表面 M回，心部 S回'],
+  [3,'工艺路线：下料 → 锻造 → 正火（或完全退火）→ 机械粗加工 → 调质 → 机械半精加工 → 局部感应加热表面淬火 + 低温回火 → 精加工（精磨）']],
+ x:'中碳钢轴类的标准套路：正火打底 → 调质让心部强韧 → 表面淬火让摩擦部位耐磨 → 低温回火消除淬火应力。',
+ k:'45 钢主轴：正火 → 调质 → 表面淬火 + 低温回火。'},
+{id:9,title:'20CrMnTi 汽车变速齿轮',
+ q:'采用 20CrMnTi 钢生产汽车发动机高速传动齿轮，承载大、磨损剧烈、冲击强。要求齿面高耐磨、高疲劳强度，心部足够强度和韧性（σb > 1000MPa，AK > 48J）。表层 wC = 0.8–1.05%，硬化层 0.8–1.3mm，齿面 58–62HRC，心部 33–48HRC。(1) 预备热处理和最终热处理？(2) 心部与表层组织和性能差异？(3) 完整加工工艺路线？',
+ fig:['q9-fig'],
+ pts:[
+  [1.5,'(1) 预备热处理：正火（改善切削性能、细化组织）'],
+  [2.5,'(1) 最终热处理：渗碳 + 淬火 + 低温回火'],
+  [2,'(2) 表层：高碳回火马氏体 + 合金碳化物 + 少量残余奥氏体；硬度高、耐磨、疲劳强度高'],
+  [2,'(2) 心部：低碳回火马氏体（+ 铁素体）；强度足够、塑性韧性好'],
+  [2,'(3) 下料 → 锻造 → 正火 → 机械粗加工 → 渗碳 + 淬火 + 低温回火 → 机械精加工']],
+ x:'低碳合金钢齿轮的标准套路：表面靠渗碳把含碳量提到 0.8–1.05%，淬火后表面硬；心部含碳仍低，淬火后是低碳马氏体，强而韧。Cr、Mn 提高淬透性，Ti 细化晶粒。',
+ k:'20CrMnTi：正火 → 渗碳 + 淬火 + 低温回火；表硬心韧。'},
+{id:10,title:'手用丝锥',
+ q:'手用丝锥手动攻丝，切削速度低、受力较小，主要失效形式为磨损与扭断。要求齿刃部高硬度、高耐磨（59–63HRC），心部及柄部足够强度与韧性（30–45HRC）。根据服役条件选材，确定热处理工艺及组织，制定完整加工工艺路线。',
+ fig:['q10-fig'],
+ pts:[
+  [2,'选材：T10A 或 T12A（碳素工具钢；速度低不需要红硬性，成本低）'],
+  [2,'预备热处理：球化退火，组织 F + 粒状碳化物（粒状珠光体）'],
+  [3,'最终热处理：淬火 + 低温回火，组织回火马氏体 M回 + 粒状碳化物 + 残余奥氏体 A′'],
+  [3,'工艺路线：下料 → 锻造 → 球化退火 → 机械粗加工 → 淬火 + 低温回火 → 机械精加工']],
+ x:'刃具的标准套路：高碳钢 → 球化退火（好加工、为淬火做准备）→ 淬火 + 低温回火（高硬耐磨）。手用丝锥切削速度低、不发热，用碳素工具钢就够了，不必用高速钢。教材还提到柄部可再单独回火以提高韧性（加分项）。',
+ k:'刃具：T10A / T12A，球化退火 → 淬火 + 低温回火。'},
+{id:11,title:'45 钢机床主轴四步热处理',
+ q:'采用 45 钢制造机床主轴，要求心部良好的强韧性，轴颈处硬而耐磨。工艺路线：下料 → 锻造 → 热处理① → 机械粗加工 → 热处理② → 机械精加工 → 热处理③ → 热处理④ → 精磨。说明 4 步热处理的名称、目的及组织。',
+ pts:[
+  [2.5,'① 完全退火（或正火）：均匀组织、改善切削加工性，为后续热处理做组织准备；组织 F + P'],
+  [2.5,'② 调质（淬火 + 高温回火）：获得良好综合力学性能，为表面淬火做组织准备；组织回火索氏体 S回'],
+  [2.5,'③ 高频感应表面淬火：使轴颈表层获得高硬度和耐磨性；表层组织淬火马氏体 M'],
+  [2.5,'④ 低温回火：消除淬火应力、降低脆性，保持表层高硬度耐磨；表层组织回火马氏体 M回']],
+ x:'和 C616 主轴是同一个套路，只是换成填空形式。每一步都要答三样：名称、目的、组织。',
+ k:'退火（正火）→ 调质 → 表面淬火 → 低温回火。'},
+{id:12,title:'20CrMnTi 精密机床齿轮',
+ q:'采用 20CrMnTi 钢生产大型精密机床主轴的传动齿轮，要求表层高硬度和高耐磨性。(1) 预备热处理和最终热处理？(2) 心部与表层组织和性能差异？(3) 完整加工工艺路线？',
+ pts:[
+  [1.5,'(1) 预备热处理：正火'],
+  [2.5,'(1) 最终热处理：渗碳 + 淬火 + 低温回火'],
+  [2,'(2) 表层：回火马氏体 + 碳化物 + 残余奥氏体；硬度高、耐磨性好'],
+  [2,'(2) 心部：低碳回火马氏体 + 铁素体；塑性和韧性好'],
+  [2,'(3) 下料 → 锻造 → 正火 → 机械粗加工 → 渗碳 + 淬火 + 低温回火 → 机械精加工']],
+ x:'和第 9 题答案几乎一样。考试遇到 20CrMnTi 齿轮，直接套这一套答案。',
+ k:'同第 9 题：正火 → 渗碳 + 淬火 + 低温回火。'},
+{id:13,title:'GCr9 轴承套圈',
+ q:'采用 GCr9 制造滚动轴承套圈，加工前检测其组织中有较严重的网状碳化物。1) 应进行哪种预备热处理和最终热处理？2) 最终热处理后获得什么组织？3) 制定完整加工工艺路线。',
+ pts:[
+  [2.5,'1) 预备热处理：球化退火（网状碳化物严重时，先正火消除网状，再球化退火）'],
+  [2.5,'1) 最终热处理：淬火 + 低温回火'],
+  [2,'2) 球化退火后：铁素体 + 粒状渗碳体；最终：回火马氏体 + 合金碳化物 + 残余奥氏体'],
+  [3,'3) 下料 → 锻造 → （正火）→ 球化退火 → 机械粗加工 → 淬火 + 低温回火 → 机械精加工']],
+ x:'老师答案只写了球化退火。题目特意提到"严重网状碳化物"，按教材，网状渗碳体要先用正火消除，再球化退火。写上"先正火"更完整，有可能是得分点。',
+ k:'轴承钢：（正火去网）→ 球化退火 → 淬火 + 低温回火。'}
+];
+
+</script>
+<script>
+{
+const KEY='mse-quiz-v1',PREF_KEY='mse-quiz-pref-v1';
+const TYPES={s:'单选',m:'多选',j:'判断'};
+const L='ABCDEFG';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0'),p3=n=>String(n).padStart(3,'0');
+const r1=x=>Math.round(x*10)/10,f1=x=>r1(x).toFixed(1);
+
+// 1.5px 单色线性 SVG 图标（零 Emoji）
+const sv=(d,fill)=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" ${fill?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"'}>${d}</svg>`;
+const STAR='<path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1.03 6L12 17l-5.38 2.85 1.03-6L3.3 9.6l6-.9z"/>';
+const IC={
+  practice:sv('<rect x="3.5" y="3.5" width="7" height="9" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="12" width="7" height="8.5" rx="1.5"/><rect x="3.5" y="15.5" width="7" height="5" rx="1.5"/>'),
+  chap:sv('<path d="M4 6h16M4 12h16M4 18h10"/>'),
+  subj:sv('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>'),
+  rev:sv('<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>'),
+  x:sv('<path d="M18 6L6 18M6 6l12 12"/>'),
+  back:sv('<path d="M15 18l-6-6 6-6"/>'),
+  next:sv('<path d="M9 18l6-6-6-6"/>'),
+  arrow:sv('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  check:sv('<path d="M20 6L9 17l-5-5"/>'),
+  grid:sv('<rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/>'),
+  star:sv(STAR),
+  starFill:sv(STAR,true),
+  sun:sv('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+  moon:sv('<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>'),
+  zap:sv('<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'),
+  cok:sv('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/>'),
+  cbad:sv('<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>')
+};
+
+// 存储结构 mse-quiz-v1 完全兼容：{ans,wrong,star,subj}
+let st={ans:{},wrong:[],star:[],subj:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s);}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+
+let pref={autoNext:false,theme:null};
+try{const p=JSON.parse(localStorage.getItem(PREF_KEY)||'null');if(p){pref.autoNext=!!p.autoNext;if(p.theme==='light'||p.theme==='dark')pref.theme=p.theme;}}catch(e){}
+const savePref=()=>{try{localStorage.setItem(PREF_KEY,JSON.stringify(pref));}catch(e){}};
+const mq=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>pref.theme?pref.theme==='dark':(document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':mq.matches);
+const applyTheme=()=>{if(pref.theme)document.documentElement.dataset.theme=pref.theme;};
+applyTheme();
+
+const app=document.getElementById('app');
+const Qs=window.Q||[],Ss=window.S||[];
+Qs.forEach((q,i)=>q.id=i);
+// 按考试题型换算分值：铁碳相图题 20 分，英文简答每题 5 分，中文分析题 20 分
+Ss.forEach(s=>{const k=(s.id===1||s.id>=8?20:5)/10;s.pts.forEach(p=>p[0]=Math.round(p[0]*k*10)/10);});
+const NEG=/(不属于|不能|错误的是|错误的|不正确|不是|不需要|不包括)/g;
+
+// view: {v:'practice'|'chap'|'subjList'|'rev'|'quiz'|'result'|'subj', revTab:'wrong'|'star', from, list, i, title, mem, shown, sid, open}
+let view={v:'practice',revTab:'wrong'};
+let pick=[],streak=0,modal=null,lightboxSrc=null,toastMsg='',toastTimer=null,autoTimer=null;
+const snap=()=>{try{window.claude?.hot?.snapshot(()=>({view,pick}));}catch(e){}};
+
+const isRight=(q,a)=>a===q.a;
+const record=(q,a)=>{
+  st.ans[q.id]=a;
+  const w=new Set(st.wrong);
+  if(isRight(q,a)){w.delete(q.id);streak++;}else{w.add(q.id);streak=0;}
+  st.wrong=[...w];save();
+};
+
+const showToast=m=>{
+  toastMsg=m;clearTimeout(toastTimer);render();
+  toastTimer=setTimeout(()=>{toastMsg='';document.querySelector('.toast')?.remove();},1800);
+};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const go=v=>{clearTimeout(autoTimer);view=Object.assign({revTab:view.revTab||'wrong'},v);pick=[];modal=null;render();scrollTo(0,0);};
+const startQuiz=(ids,title,from,startIdx=0)=>{
+  if(!ids.length){showToast('当前列表还没有题目');return;}
+  go({v:'quiz',list:ids,i:startIdx,title,from:from||view.v,mem:false,shown:{}});
+};
+
+const themeBtn=()=>`<button class="ib" data-go="theme" aria-label="${isDark()?'切换到日间':'切换到夜间'}">${isDark()?IC.sun:IC.moon}</button>`;
+
+function tabBar(active){
+  const items=[
+    ['practice','练习',IC.practice,0],
+    ['chap','章节',IC.chap,0],
+    ['subjList','大题',IC.subj,0],
+    ['rev','复习',IC.rev,st.wrong.length]
+  ];
+  return `<nav class="tabbar" aria-label="主导航">
+    ${items.map(([k,lbl,ic,badge])=>`<button class="tab-btn ${active===k?'on':''}" data-tab="${k}">
+      <span class="tab-ic-wrap">${ic}${badge?`<span class="badge-dot">${badge>99?'99+':badge}</span>`:''}</span>
+      <span class="lbl">${lbl}</span>
+    </button>`).join('')}
+  </nav>`;
+}
+
+function practiceView(){
+  const done=Object.keys(st.ans).length;
+  const right=Object.entries(st.ans).filter(([id,a])=>Qs[id]&&isRight(Qs[id],a)).length;
+  const nxt=Qs.findIndex(q=>!(q.id in st.ans));
+  const cnt=t=>Qs.filter(q=>q.t===t).length;
+  const heroTitle=done===0?'开始顺序刷题':nxt<0?'全部做完，再刷一遍':'继续顺序刷题';
+  const heroSub=nxt<0?'120 道客观题已全部完成':`上次停在：第 ${nxt+1} 题 · ${CH[Qs[nxt].c]}`;
+
+  return `<header class="tb"><span class="tb-title">机械工程材料刷题</span><div class="tb-right">${themeBtn()}</div></header>
+  <main class="page-body">
+    <!-- 区块 1：学习进度概览 -->
+    <section class="card">
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-lbl">已完成</div><div class="stat-val">${p3(done)}<small>/${Qs.length}</small></div></div>
+        <div class="stat-box"><div class="stat-lbl">正确率</div><div class="stat-val">${done?f1(right/done*100):'--.-'}<small>%</small></div></div>
+        <div class="stat-box"><div class="stat-lbl">待清错题</div><div class="stat-val ${st.wrong.length?'warn':''}">${p2(st.wrong.length)}</div></div>
+      </div>
+      <div class="pline"><i style="width:${done/Qs.length*100}%"></i></div>
+    </section>
+
+    <!-- 区块 2：唯一反色主行动卡 -->
+    <button class="hero-btn" data-go="seq">
+      <div>
+        <div class="hero-top"><h2>${heroTitle}</h2><span class="hero-pill">${p3(nxt<0?1:nxt+1)} / ${Qs.length}</span></div>
+        <p class="hero-sub">${esc(heroSub)}</p>
+      </div>
+      <span class="hero-arr">${IC.arrow}</span>
+    </button>
+
+    <!-- 区块 3：专项与抽查 -->
+    <div class="sec-label"><span>专项与抽查</span><span>做题页内可随时切背题</span></div>
+    <section class="card">
+      <button class="wide-card" data-go="rand">
+        <div><h3>随机抽查 20 题</h3><p>全库混合考前快速模拟</p></div>
+        <span class="wide-meta"><span>20 题</span>${IC.arrow}</span>
+      </button>
+    </section>
+
+    <section class="type-grid">
+      <button class="card type-card" data-go="t-s"><div class="tl">单选专练</div><div class="tv">${cnt('s')}<small>题</small></div></button>
+      <button class="card type-card" data-go="t-m"><div class="tl">多选专练</div><div class="tv">${cnt('m')}<small>题</small></div></button>
+      <button class="card type-card" data-go="t-j"><div class="tl">判断专练</div><div class="tv">${cnt('j')}<small>题</small></div></button>
+    </section>
+
+    <div class="foot-note">
+      <span>进度自动保存在本机</span>
+      <button class="lnk" data-go="reset">${view.confirm?'再点一次确认清空':'清空做题记录'}</button>
+    </div>
+  </main>
+  ${tabBar('practice')}`;
+}
+
+function chapView(){
+  return `<header class="tb"><span class="tb-title">按章节突破</span><div class="tb-right">${themeBtn()}</div></header>
+  <main class="page-body">
+    <div class="sec-label"><span>第 0 章 ~ 第 12 章</span><span class="mono">${CH.length} 章</span></div>
+    <section class="card">
+      ${CH.map((c,i)=>{
+        const ids=Qs.filter(q=>q.c===i);
+        if(!ids.length)return '';
+        const d=ids.filter(q=>q.id in st.ans).length;
+        const pct=d/ids.length*100;
+        return `<button class="row-item" data-chap="${i}">
+          <span class="row-idx">${p2(i)}</span>
+          <div class="row-main">
+            <div class="row-title"><span>${esc(c.replace(/^第\d+章\s*/,''))}</span></div>
+            <div class="row-bar"><i class="${d===ids.length?'done':''}" style="width:${pct}%"></i></div>
+          </div>
+          <span class="row-num">${p2(d)}/${p2(ids.length)}</span>
+        </button>`;
+      }).join('')}
+    </section>
+  </main>
+  ${tabBar('chap')}`;
+}
+
+function subjListView(){
+  const g1=Ss.map((s,idx)=>({s,idx})).filter(x=>x.s.id<=7);
+  const g2=Ss.map((s,idx)=>({s,idx})).filter(x=>x.s.id>=8);
+  const renderRows=arr=>arr.map(({s,idx})=>{
+    const c=st.subj[s.id]||[],tot=r1(s.pts.reduce((t,p)=>t+p[0],0)),sc=r1(s.pts.reduce((t,p,k)=>t+(c[k]?p[0]:0),0)),dn=c.some(Boolean);
+    return `<button class="row-item" data-subj="${idx}">
+      <span class="row-idx">${p2(s.id)}</span>
+      <div class="row-main">
+        <div class="row-title"><span>${esc(s.title)}</span>${s.en?'<em class="tag-mini" style="font-style:normal">EN</em>':''}</div>
+        ${dn?`<div class="row-bar"><i class="${sc>=tot*0.8?'done':''}" style="width:${sc/tot*100}%"></i></div>`:''}
+      </div>
+      <span class="row-num">${dn?f1(sc):'--'} / ${tot}</span>
+    </button>`;
+  }).join('');
+
+  return `<header class="tb"><span class="tb-title">主观大题自测</span><div class="tb-right">${themeBtn()}</div></header>
+  <main class="page-body">
+    <div class="sec-label"><span>一、相图与英文简答题</span><span class="mono">${g1.length} 题</span></div>
+    <section class="card">${renderRows(g1)}</section>
+
+    <div class="sec-label" style="margin-top:4px"><span>二、零件选材与加工工艺路线</span><span class="mono">${g2.length} 题</span></div>
+    <section class="card">${renderRows(g2)}</section>
+  </main>
+  ${tabBar('subjList')}`;
+}
+
+function revView(){
+  const isW=(view.revTab||'wrong')==='wrong';
+  const ids=(isW?[...st.wrong]:[...st.star]).sort((a,b)=>a-b);
+  return `<header class="tb"><span class="tb-title">错题与收藏</span><div class="tb-right">${themeBtn()}</div></header>
+  <main class="page-body">
+    <div class="seg full">
+      <button class="${isW?'on':''}" data-rev="wrong">错题本 (${st.wrong.length})</button>
+      <button class="${!isW?'on':''}" data-rev="star">收藏夹 (${st.star.length})</button>
+    </div>
+
+    ${ids.length?`
+      <button class="pri-bar-btn" data-go="${isW?'wrong':'star'}">
+        <span>开始${isW?'错题':'收藏'}专项重刷（共 ${ids.length} 题）</span>${IC.arrow}
+      </button>
+      <section class="card">
+        ${ids.map((id,idx)=>{
+          const q=Qs[id];if(!q)return '';
+          return `<button class="rev-item" data-revjump="${idx}">
+            <div class="rev-meta"><span>${TYPES[q.t]}</span><span>·</span><span>${esc(CH[q.c])}</span></div>
+            <div class="rev-q">${esc(q.q)}</div>
+          </button>`;
+        }).join('')}
+      </section>
+    `:`<section class="card"><div class="empty">${isW?'目前没有待清错题，继续保持':'还没有收藏题目，做题时点底部星标即可收藏'}</div></section>`}
+  </main>
+  ${tabBar('rev')}`;
+}
+
+function quizView(){
+  const {list,i,mem}=view,q=Qs[list[i]],a=st.ans[q.id];
+  const showAns=mem||(a!==undefined&&view.shown?.[i]);
+  const starred=st.star.includes(q.id),last=i===list.length-1;
+  const stateIc=c=>c.includes('ok')?`<span class="si ok">${IC.check}</span>`:c.includes('bad')?`<span class="si bad">${IC.x}</span>`:'';
+
+  let optsHtml='';
+  if(q.t==='j'){
+    optsHtml=`<div class="opts tf">${[[true,'正确'],[false,'错误']].map(([v,t])=>{
+      let c='';
+      if(showAns)c=v===q.a?'ok':(!mem&&a===v)?'bad':'dim';
+      return `<button class="opt ${c}" data-tf="${v}" ${showAns?'disabled':''}><span>${t}</span>${stateIc(c)}</button>`;
+    }).join('')}</div>`;
+  }else{
+    optsHtml=`<div class="opts">${q.o.map((o,k)=>{
+      const l=L[k];let c='';
+      if(showAns){
+        if(q.a.includes(l))c=(q.t==='m'&&!mem&&a&&!a.includes(l))?'ok miss':'ok';
+        else c=(!mem&&a&&a.includes(l))?'bad':'dim';
+      }else if(pick.includes(l))c='sel';
+      return `<button class="opt ${c}" data-o="${l}" ${showAns?'disabled':''}>
+        <span class="opt-key">${l}</span>
+        <span class="ot">${esc(o)}</span>
+        ${c==='ok miss'?'<span class="ms-tag">漏选</span>':stateIc(c)}
+      </button>`;
+    }).join('')}</div>`;
+  }
+
+  const qtext=q.t==='j'?esc(q.q):esc(q.q).replace(NEG,'<span class="neg">$1</span>');
+  let expHtml='';
+  if(showAns){
+    const ok=mem?null:isRight(q,a);
+    const ansTxt=q.t==='j'?(q.a?'正确':'错误'):q.a.split('').join('、');
+    const yours=(mem||ok||a===undefined)?'':`（已选 ${q.t==='j'?(a?'正确':'错误'):a.split('').join('、')}）`;
+    expHtml=`<div class="exp-stream">
+      <div class="exp-head">
+        <span class="exp-verdict ${mem?'':ok?'ok':'bad'}">${mem?'参考答案':ok?IC.cok+'回答正确':IC.cbad+'回答错误'}</span>
+        <span class="exp-ans">正确答案：${ansTxt}${yours}</span>
+      </div>
+      <p class="exp-body">${esc(q.x)}</p>
+      ${q.k?`<p class="exp-tip">${esc(q.k)}</p>`:''}
+      ${q.n?`<p class="exp-note">注：${esc(q.n)}</p>`:''}
+    </div>`;
+  }
+
+  let mainBtn='';
+  if(showAns){
+    mainBtn=`<button class="main-btn pri" data-go="next"><span>${last?(mem?'完成返回':'查看结算'):'下一题'}</span>${IC.next}</button>`;
+  }else if(q.t==='m'){
+    mainBtn=`<button class="main-btn pri" data-go="sub" ${pick.length?'':'disabled'}><span>${pick.length?`确认提交（${pick.join('')}）`:'请选择选项'}</span></button>`;
+  }else{
+    mainBtn=`<button class="main-btn" data-go="next"><span>跳过</span>${IC.next}</button>`;
+  }
+
+  return `<header class="tb quiz-tb">
+    <button class="ib" data-go="backFromQuiz" aria-label="返回">${IC.back}</button>
+    <div class="seg" role="tablist" aria-label="模式切换">
+      <button class="${!mem?'on':''}" data-mem="0">做题</button>
+      <button class="${mem?'on':''}" data-mem="1">背题</button>
+    </div>
+    <div class="tb-right">
+      ${!mem?`<button class="ib ${pref.autoNext?'on':''}" data-go="autoNext" title="答对后自动下一题" aria-label="连刷模式">${IC.zap}</button>`:''}
+      <span class="mono" style="font-size:12.5px;color:var(--body);padding:0 4px">${p3(i+1)}<span style="color:var(--mute)">/${p3(list.length)}</span></span>
+    </div>
+    <span class="tprog"><i style="width:${(i+1)/list.length*100}%"></i></span>
+  </header>
+
+  <main class="quiz-stream fin">
+    <div class="qmeta">
+      <span class="qtag">${TYPES[q.t]}</span>
+      <span>${esc(CH[q.c])}</span>
+      ${!mem&&streak>=3?`<span class="qstreak">连对 ×${streak}</span>`:''}
+    </div>
+    <p class="qtext">${qtext}</p>
+    ${q.t==='m'&&!showAns?'<p class="qhint">多选题：可选择多个选项，选完点下方提交</p>':''}
+    ${optsHtml}
+    ${expHtml}
+  </main>
+
+  <footer class="act-bar">
+    <button class="sq-btn" data-go="prev" ${i===0?'disabled':''} aria-label="上一题">${IC.back}</button>
+    <button class="sq-btn ${starred?'on':''}" data-go="star1" aria-label="${starred?'取消收藏':'收藏本题'}">${starred?IC.starFill:IC.star}</button>
+    <button class="sq-btn" data-go="sheet" aria-label="答题卡">${IC.grid}</button>
+    ${mainBtn}
+  </footer>`;
+}
+
+function resultView(){
+  const ids=view.list,d=ids.filter(id=>id in st.ans),ok=d.filter(id=>isRight(Qs[id],st.ans[id])).length,bad=d.length-ok,skip=ids.length-d.length;
+  return `<header class="tb">
+    <button class="ib" data-go="backFromQuiz" aria-label="返回">${IC.back}</button>
+    <span class="tb-title">${esc(view.title)} · 结算</span>
+    <div class="tb-right">${themeBtn()}</div>
+  </header>
+  <main class="res-wrap fin">
+    <div style="font-size:13px;color:var(--mute)">本组正确率</div>
+    <div class="res-big">${f1(ids.length?ok/ids.length*100:0)}<small>%</small></div>
+    <div class="split"><i class="o" style="width:${ok/ids.length*100}%"></i><i class="b" style="width:${bad/ids.length*100}%"></i></div>
+    <div class="leg"><span>答对<b>${p2(ok)}</b></span><span>答错<b>${p2(bad)}</b></span><span>未做<b>${p2(skip)}</b></span></div>
+    <div class="res-btns">
+      <button class="main-btn pri" style="height:44px" data-go="again">这组再刷一遍</button>
+      ${st.wrong.length?`<button class="main-btn" style="height:44px" data-go="wrong">去刷错题本（${st.wrong.length} 题）</button>`:''}
+      <button class="main-btn" style="height:44px" data-go="backFromQuiz">返回列表</button>
+    </div>
+  </main>`;
+}
+
+function subjDetailView(){
+  const s=Ss[view.sid],c=st.subj[s.id]||[],open=view.open;
+  const tot=r1(s.pts.reduce((t,p)=>t+p[0],0)),got=r1(s.pts.reduce((t,p,k)=>t+(c[k]?p[0]:0),0));
+  const fig=(n,lbl)=>`<button class="fig" data-zoom="img/${n}.jpg"><img src="img/${n}.jpg" alt="${lbl}" loading="lazy"><span>${lbl} · 点击放大预览</span></button>`;
+
+  return `<header class="tb quiz-tb">
+    <button class="ib" data-go="toSubjList" aria-label="返回大题列表">${IC.back}</button>
+    <span class="tb-title">${p2(s.id)}. ${esc(s.title)}</span>
+    <span class="mono" style="font-size:12.5px;color:var(--mute);padding:0 6px">${p2(view.sid+1)}/${p2(Ss.length)}</span>
+    <span class="tprog"><i style="width:${(view.sid+1)/Ss.length*100}%"></i></span>
+  </header>
+
+  <main class="quiz-stream fin">
+    <div class="qmeta">
+      <span class="qtag">主观大题 · ${tot} 分</span>
+      ${s.en?'<span>英文作答</span>':''}
+    </div>
+    <p class="qtext">${esc(s.q)}</p>
+    ${s.cn?`<p class="cnq">${esc(s.cn)}</p>`:''}
+    ${s.fig?`<div class="figs">${s.fig.map((n,k)=>fig(n,`题目配图 ${k+1}`)).join('')}</div>`:''}
+
+    <div class="subj-open-box">
+      ${open?`
+        <div class="score-head">
+          <span style="font-size:13px;color:var(--mute)">勾选答到的采分点自评</span>
+          <span class="score-big">${f1(got)}<small>/ ${tot} 分</small></span>
+        </div>
+        <div class="pline"><i style="width:${got/tot*100}%"></i></div>
+        <ul class="pts">${s.pts.map((p,k)=>`<li><label class="pt ${c[k]?'on':''}"><input type="checkbox" data-pt="${k}" ${c[k]?'checked':''}><span class="bx">${IC.check}</span><span class="pv">${f1(p[0])}分</span><span>${esc(p[1])}</span></label></li>`).join('')}</ul>
+        ${s.ans?`<div style="margin-top:18px"><div style="font-size:12.5px;color:var(--mute);margin-bottom:8px">参考答案图</div><div class="figs" style="margin-top:0">${s.ans.map((n,k)=>fig(n,`参考答案图 ${k+1}`)).join('')}</div></div>`:''}
+        <div class="exp-stream">
+          <div class="exp-head"><span class="exp-verdict">思路解析</span></div>
+          <p class="exp-body">${esc(s.x)}</p>
+          <p class="exp-tip">${esc(s.k)}</p>
+        </div>
+      `:`
+        <p style="margin:0 0 12px;font-size:13.5px;color:var(--mute)">建议先在纸上或心里列出要点，再展开核对采分点。</p>
+        <button class="pri-bar-btn" data-go="open">展开采分点与参考答案</button>
+      `}
+    </div>
+  </main>
+
+  <footer class="act-bar">
+    <button class="sq-btn" data-go="sprev" ${view.sid===0?'disabled':''} aria-label="上一题">${IC.back}</button>
+    <span class="mono" style="flex:1;text-align:center;font-size:12.5px;color:var(--mute)">${open?`自评 ${f1(got)} / ${tot} 分`:`第 ${p2(view.sid+1)} / ${p2(Ss.length)} 题`}</span>
+    <button class="sq-btn" data-go="snext" ${view.sid===Ss.length-1?'disabled':''} aria-label="下一题">${IC.next}</button>
+  </footer>`;
+}
+
+function sheetModal(){
+  if(modal!=='sheet'||view.v!=='quiz')return '';
+  const list=view.list,d=list.filter(id=>id in st.ans),ok=d.filter(id=>isRight(Qs[id],st.ans[id])).length;
+  return `<div class="scrim" data-backdrop="1">
+    <div class="sheet" role="dialog" aria-label="答题卡">
+      <div class="sh-head"><b style="font-size:14.5px">答题卡（${esc(view.title)}）</b><button class="ib" data-go="close" aria-label="关闭">${IC.x}</button></div>
+      <div class="sh-stats">
+        <div>已做<b>${p3(d.length)}</b></div>
+        <div>答对<b>${p3(ok)}</b></div>
+        <div>答错<b>${p3(d.length-ok)}</b></div>
+      </div>
+      <div class="gridq">
+        ${list.map((qid,k)=>{
+          let c=k===view.i?'cur':'';
+          if(k!==view.i&&(qid in st.ans))c=isRight(Qs[qid],st.ans[qid])?'ok':'bad';
+          return `<button class="gd ${c}" data-jump="${k}">${p3(k+1)}</button>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+const VIEWS={practice:practiceView,chap:chapView,subjList:subjListView,rev:revView,quiz:quizView,result:resultView,subj:subjDetailView};
+function render(){
+  if(!VIEWS[view.v])view={v:'practice',revTab:'wrong'};
+  const lb=lightboxSrc?`<div class="lightbox" data-go="closeZoom"><img src="${esc(lightboxSrc)}" alt="放大预览"><span>点击任意位置关闭</span></div>`:'';
+  app.innerHTML=VIEWS[view.v]()+sheetModal()+lb+(toastMsg?`<div class="toast" role="status">${esc(toastMsg)}</div>`:'');
+  snap();
+}
+
+function answer(a){
+  if(view.mem)return;
+  const q=Qs[view.list[view.i]],ok=isRight(q,a);
+  record(q,a);
+  view.shown=view.shown||{};view.shown[view.i]=true;pick=[];
+  render();
+  if(ok&&pref.autoNext){
+    clearTimeout(autoTimer);
+    autoTimer=setTimeout(()=>{if(view.v==='quiz'&&view.shown?.[view.i]&&!modal)act('next');},780);
+  }
+}
+
+function move(k){clearTimeout(autoTimer);view.i=k;pick=[];render();scrollTo(0,0);}
+
+function act(g){
+  const all=Qs.map(q=>q.id);
+  if(g!=='reset'&&view.confirm)delete view.confirm;
+  if(g==='theme'){pref.theme=isDark()?'light':'dark';savePref();applyTheme();render();}
+  else if(g==='autoNext'){pref.autoNext=!pref.autoNext;savePref();showToast(pref.autoNext?'已开启连刷：答对自动下一题':'已关闭自动下一题');}
+  else if(g==='sheet'){modal=modal==='sheet'?null:'sheet';render();}
+  else if(g==='close'){modal=null;render();}
+  else if(g==='closeZoom'){lightboxSrc=null;render();}
+  else if(g==='backFromQuiz'){const dest=view.from&&VIEWS[view.from]?view.from:'practice';go({v:dest});}
+  else if(g==='toSubjList')go({v:'subjList'});
+  else if(g==='seq'){const f=all.findIndex(id=>!(id in st.ans));startQuiz(all,'顺序刷题','practice',f<0?0:f);}
+  else if(g==='rand')startQuiz(shuffle(all).slice(0,20),'随机 20 题','practice');
+  else if(g==='wrong')startQuiz([...st.wrong].sort((a,b)=>a-b),'错题本',view.v==='result'?(view.from||'rev'):'rev');
+  else if(g==='star')startQuiz([...st.star].sort((a,b)=>a-b),'收藏夹','rev');
+  else if(g.startsWith('t-')){const t=g.slice(2);startQuiz(all.filter(id=>Qs[id].t===t),TYPES[t]+'专练','practice');}
+  else if(g==='sub'){if(pick.length)answer(pick.join(''));}
+  else if(g==='prev'){if(view.i>0)move(view.i-1);}
+  else if(g==='next'){
+    if(view.i<view.list.length-1)move(view.i+1);
+    else if(view.mem)act('backFromQuiz');
+    else go({v:'result',list:view.list,title:view.title,from:view.from});
+  }
+  else if(g==='again')startQuiz(view.list,view.title,view.from);
+  else if(g==='star1'){
+    const id=view.list[view.i],s=new Set(st.star),add=!s.has(id);
+    add?s.add(id):s.delete(id);st.star=[...s];save();showToast(add?'已加入收藏':'已取消收藏');
+  }
+  else if(g==='open'){view.open=true;render();}
+  else if(g==='sprev'){if(view.sid>0)go({v:'subj',sid:view.sid-1,open:false});}
+  else if(g==='snext'){if(view.sid<Ss.length-1)go({v:'subj',sid:view.sid+1,open:false});}
+  else if(g==='reset'){
+    if(view.confirm){st={ans:{},wrong:[],star:[],subj:{}};streak=0;save();view={v:'practice',revTab:'wrong'};showToast('做题记录已清空');}
+    else{view.confirm=true;render();}
+  }
+}
+
+app.addEventListener('click',e=>{
+  if(e.target.dataset?.backdrop){modal=null;render();return;}
+  const z=e.target.closest('[data-zoom]');if(z){lightboxSrc=z.dataset.zoom;render();return;}
+  const b=e.target.closest('button,input,[data-go]');if(!b)return;
+  const d=b.dataset;
+  if(d.tab){go({v:d.tab});return;}
+  if(d.rev){view.revTab=d.rev;render();return;}
+  if(d.revjump!==undefined){
+    const isW=(view.revTab||'wrong')==='wrong';
+    const ids=(isW?[...st.wrong]:[...st.star]).sort((a,b)=>a-b);
+    startQuiz(ids,isW?'错题本':'收藏夹','rev',+d.revjump);return;
+  }
+  if(d.mem!==undefined){clearTimeout(autoTimer);view.mem=d.mem==='1';pick=[];render();return;}
+  if(d.pt!==undefined){const s=Ss[view.sid],c=st.subj[s.id]||[];c[+d.pt]=b.checked;st.subj[s.id]=c;save();render();return;}
+  if(d.chap!==undefined){const c=+d.chap;startQuiz(Qs.filter(q=>q.c===c).map(q=>q.id),CH[c],'chap');return;}
+  if(d.subj!==undefined){go({v:'subj',sid:+d.subj,open:false});return;}
+  if(d.jump!==undefined){modal=null;move(+d.jump);return;}
+  if(d.tf!==undefined){answer(d.tf==='true');return;}
+  if(d.o){
+    const q=Qs[view.list[view.i]],l=d.o;
+    if(q.t==='s')answer(l);
+    else{pick=pick.includes(l)?pick.filter(x=>x!==l):[...pick,l].sort();render();}
+    return;
+  }
+  if(d.go)act(d.go);
+});
+
+// 手机左右滑动切题手势
+let tx=0,ty=0;
+app.addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;},{passive:true});
+app.addEventListener('touchend',e=>{
+  if(modal||lightboxSrc||!e.target.closest('.quiz-stream'))return;
+  const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+  if(Math.abs(dx)<65||Math.abs(dy)>Math.abs(dx)*0.6)return;
+  if(view.v==='quiz')act(dx<0?'next':'prev');
+  else if(view.v==='subj')act(dx<0?'snext':'sprev');
+});
+
+// 电脑端键盘流兼容
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='Escape'){if(lightboxSrc||modal){lightboxSrc=null;modal=null;render();}return;}
+  if(lightboxSrc)return;
+  const k=e.key.toLowerCase(),onCtl=document.activeElement?.matches?.('button,input');
+  if(modal){if(k==='g'&&modal==='sheet'){modal=null;render();}return;}
+  if(view.v==='quiz'){
+    const q=Qs[view.list[view.i]],answered=view.mem||view.shown?.[view.i];
+    if(e.key==='ArrowRight')act('next');
+    else if(e.key==='ArrowLeft')act('prev');
+    else if(k==='s')act('star1');
+    else if(k==='g')act('sheet');
+    else if(e.key==='Enter'||e.key===' '){if(onCtl)return;e.preventDefault();if(answered)act('next');else if(q.t==='m'&&pick.length)answer(pick.join(''));}
+    else if(!answered){
+      if(q.t==='j'){if(k==='1'||k==='t')answer(true);else if(k==='2'||k==='f')answer(false);}
+      else{let n='1234567'.indexOf(k);if(n<0)n='abcdefg'.indexOf(k);if(n>=0&&n<q.o.length)app.querySelector(`[data-o="${L[n]}"]`)?.click();}
+    }
+  }else if(view.v==='subj'){
+    if(e.key==='ArrowRight')act('snext');
+    else if(e.key==='ArrowLeft')act('sprev');
+    else if((e.key==='Enter'||e.key===' ')&&!onCtl&&!view.open){e.preventDefault();act('open');}
+  }
+});
+mq.addEventListener?.('change',()=>{if(!pref.theme)render();});
+
+const boot=d=>{if(d&&d.view&&d.view.v)view=d.view;if(d&&Array.isArray(d.pick))pick=d.pick;render();};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
