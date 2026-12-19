@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>机械工程材料刷题</title>
-<meta name="claude:search" content="A phone-friendly practice quiz for a mechanical engineering materials course: 141 single-choice, multiple-choice and true/false questions with explanations and memory tips, plus 15 long-answer questions broken into scoring points you can tick off. Has chapter and type filters, random sets, a wrong-answer book and favourites, saved in the browser. Like a flashcard or exam drill app.">
+<title>期末刷题</title>
+<meta name="claude:search" content="A phone-friendly exam practice quiz with two subjects you can switch between: mechanical engineering materials (141 objective and 15 long-answer questions) and thermal engineering basics (36 true/false and 3 calculation questions). Every question has an explanation and memory tip; long answers are split into scoring points you can tick off. Wrong-answer book, favourites and progress are kept per subject in the browser.">
 <style>
 /* 日间 Vercel Geist / 夜间 Linear · 手机优先单列架构 · 字重上限 600 */
 :root {
@@ -1213,8 +1213,65 @@ window.S = [
 
 </script>
 <script>
+// 热工基础题库：判断题 36 道、计算题 3 道（来自《热学最后的倔强(1)》）。只能往末尾加题，做题记录按序号保存
+window.HEAT={
+CH:['压力','理想气体','比热容与定压过程','水蒸气与饱和状态','导热系数、温度场与热阻','传热基本方式','热力学系统','对流换热','热辐射定律与角系数'],
+Q:[
+{t:'j',c:0,q:'表压力定义为工质的绝对压力与当地大气压力之差，热力学中只有绝对压力才是状态参数。',a:true,x:'表压力 = 绝对压力 − 大气压力。大气压会随时间、地点变，所以工质状态不变时表压力也可能变；只有绝对压力由工质自身状态决定，才是状态参数。',k:'表压 = 绝对 − 大气；状态参数只认绝对压力。'},
+{t:'j',c:0,q:'当容器内工质的绝对压力低于当地大气压力时，表压力为负值，工程上常用取正值的真空度来度量。',a:true,x:'绝对压力比大气压低，相减就是负数。为了使用方便，反过来减得到正值：真空度 = 大气压力 − 绝对压力。',k:'低于大气压就说真空度，真空度取正值。'},
+{t:'j',c:0,q:'密闭容器内工质绝对压力保持不变时，若外界大气压力升高，压力表的读数（表压力）会随之增大。',a:false,x:'表压力 = 绝对压力 − 大气压力。绝对压力不变、大气压升高，减得更多，读数会减小。',k:'绝对压力不变：大气压升，表压降。'},
+{t:'j',c:0,q:'真空度等于当地大气压力减去绝对压力，其数值不会超过当地大气压力。',a:true,x:'绝对压力最小是 0（绝对真空），这时真空度最大，正好等于大气压力，所以不可能超过大气压力。',k:'真空度最大等于大气压。'},
+{t:'j',c:1,q:'理想气体的微观模型假设：分子本身不占据体积，且分子之间不存在相互作用力。',a:true,x:'理想气体就是两条假设：分子是没有体积的质点；除碰撞外分子之间没有作用力。',k:'理想气体两个"没有"：没体积、没作用力。'},
+{t:'j',c:1,q:'实际气体在压力趋于零、比体积趋于无穷大的极限条件下，其热力性质趋近于理想气体。',a:true,x:'压力越低、比体积越大，分子离得越远，分子自身的体积和相互作用力就越可以忽略，于是接近理想气体。',k:'越稀薄越理想：p→0，v→∞。'},
+{t:'j',c:1,q:'常温常压下的氧、氮、氢等可视为理想气体；锅炉与汽轮机中的水蒸气一般须按实际气体（查水蒸气表）处理。',a:true,x:'氧、氮、氢在常温常压下离液化很远，可以当理想气体。锅炉和汽轮机里的水蒸气压力高、离饱和状态近，误差大，要查水蒸气图表。',k:'空气类用公式，锅炉里的水蒸气查表。'},
+{t:'j',c:1,q:'只要气体温度足够高、压力足够高，分子平均动能很大，就可以近似当作理想气体处理。',a:false,x:'错在"压力足够高"。压力高，分子挤在一起，自身体积和作用力就不能忽略。应当是压力足够低、比体积足够大。',k:'接近理想气体：高温 + 低压，不是高压。'},
+{t:'j',c:2,q:'严格地说，理想气体的定压比热容 c_p 与定容比热容 c_v 都只是温度的函数，且随温度降低而减小。',a:true,x:'理想气体的比热容只和温度有关，和压力无关；一般温度越高比热容越大，温度降低就减小。',k:'理想气体比热容只看温度，温度降它就降。'},
+{t:'j',c:2,q:'根据迈耶公式，理想气体 c_p 与 c_v 之差恒等于气体常数 R_g，且不随温度发生变化。',a:true,x:'迈耶公式：c_p − c_v = R_g。c_p、c_v 各自会随温度变，但变化量相同，差值始终是 R_g。',k:'c_p − c_v = R_g，差值不随温度变。'},
+{t:'j',c:2,q:'理想气体定压过程中，热力学温度与比体积成正比；若改用摄氏温度，也与比体积成正比。',a:false,x:'由 pv = R_gT，p 不变时 v 与 T 成正比，这里的 T 必须是热力学温度（K）。摄氏温度差一个 273，只是线性关系，不是正比。',k:'状态方程里的温度一律用 K。'},
+{t:'j',c:2,q:'工程上按定比热容处理理想气体，是指忽略比热容随压力的变化，但仍需考虑其随温度的显著变化。',a:false,x:'理想气体的比热容本来就和压力无关。"定比热容"是把它当常数，忽略的是随温度的变化。',k:'定比热容 = 不管温度变化，当常数用。'},
+{t:'j',c:3,q:'纯水处于两相饱和区时，饱和压力与饱和温度一一对应，呈单值关系。',a:true,x:'汽液两相平衡共存时，压力定了，饱和温度就定了，反过来也一样。例如 1 个标准大气压对应 100℃。',k:'饱和区：p 和 T 绑在一起。'},
+{t:'j',c:3,q:'湿饱和蒸汽是饱和水与干饱和蒸汽的混合物，其干度 x 满足 0<x<1。',a:true,x:'干度 x 是干饱和蒸汽占的质量分数。x = 0 是饱和水，x = 1 是干饱和蒸汽，中间就是湿饱和蒸汽。',k:'x = 0 饱和水，0~1 湿蒸汽，1 干蒸汽。'},
+{t:'j',c:3,q:'提高环境压力会使水的饱和温度升高，因此高压锅内水的沸点高于 100℃。',a:true,x:'水的饱和温度随压力升高而升高。高压锅里的压力高于大气压，所以水要到 100℃ 以上才沸腾，食物熟得快。',k:'压力高，沸点高。'},
+{t:'j',c:3,q:'饱和状态的水蒸气若继续定压加热，温度会立即上升并进入过热蒸汽区。',a:false,n:'文档没有给出这道题的答案，这里按教材概念判断。题目说的"饱和状态的水蒸气"包含湿饱和蒸汽，所以判错；如果题目写明是"干饱和蒸汽"，那就是对的。建议考前问一下老师。',x:'饱和状态包括湿饱和蒸汽。湿蒸汽定压加热时，热量先用来让剩余的水汽化，温度保持饱和温度不变；全部变成干饱和蒸汽后再加热，温度才上升，进入过热区。',k:'水没蒸干，温度不升；蒸干了才过热。'},
+{t:'j',c:4,q:'导热系数 λ 是表征物质导热能力大小的热物性参数，通常金属的 λ 大于非金属，液体的 λ 大于气体。',a:true,x:'λ 越大导热越好。一般规律：金属 > 非金属固体，液体 > 气体。',k:'λ：金属最大，气体最小。'},
+{t:'j',c:4,q:'温度场按是否随时间变化分为稳态与非稳态；稳态温度场中各点温度不随时间改变，但不同位置温度可以不同。',a:true,x:'稳态说的是"不随时间变"，不是"处处相等"。稳定导热的墙，里外温度不同，但每一点的温度不再变化。',k:'稳态：时间上不变，空间上可以不同。'},
+{t:'j',c:4,q:'为减小单层平壁的导热热阻，工程中可采用减小壁厚或选用导热系数更大的材料。',a:true,x:'单层平壁的导热热阻 R = δ/(λA)。壁厚 δ 减小，或 λ 增大，热阻都会减小。',k:'R = δ/(λA)：薄、λ 大，热阻就小。'},
+{t:'j',c:4,q:'稳态温度场意味着物体内部所有空间点在任何时刻的温度都完全相等。',a:false,x:'稳态只要求每一点的温度不随时间变，不同位置的温度可以不同。处处相等的是均匀温度场，那样就没有导热了。',k:'稳态不等于均匀。'},
+{t:'j',c:5,q:'导热、对流和辐射是传热的三种基本方式，其中热辐射无需任何中间介质即可在真空中传播。',a:true,x:'导热和对流都要靠物质，热辐射靠电磁波，真空里也能传。太阳的热就是这样传到地球的。',k:'三种方式里只有辐射能过真空。'},
+{t:'j',c:5,q:'导热只能发生在固体内部，静止的流体中不存在导热现象。',a:false,x:'只要有温差，固体、液体、气体里都能导热，它靠的是微观粒子的热运动。静止流体中同样有导热，只是流体的 λ 一般较小。',k:'固、液、气都能导热。'},
+{t:'j',c:5,q:'对流换热指流体流过固体壁面时的热量传递，本质上是导热与热对流共同作用的结果。',a:true,x:'紧贴壁面的薄层流体不流动，热量靠导热穿过；离开壁面后靠流体的宏观流动带走，两者合起来就是对流换热。',k:'对流换热 = 贴壁导热 + 流动带走。'},
+{t:'j',c:5,q:'实际工程中的传热过程往往是两种或三种基本方式的综合，即复合传热。',a:true,x:'例如暖气片：热水对内壁是对流换热，穿过金属壁是导热，外壁对房间既有对流又有辐射。',k:'实际传热多是几种方式一起来。'},
+{t:'j',c:6,q:'孤立系统与外界之间既无质量交换也无热量交换，但允许边界功的传递。',a:false,x:'孤立系统和外界什么都不交换：没有质量、没有热量，也没有任何形式的功，包括边界功。',k:'孤立系统：质量、热量、功，三样全断。'},
+{t:'j',c:6,q:'热力学能是状态参数，其变化量仅由系统的初态与终态决定，与所经历的过程路径无关。',a:true,x:'状态参数只看起点和终点，热力学能、焓、熵、温度、压力都是这样。',k:'状态参数只看头尾，不看路。'},
+{t:'j',c:6,q:'热量、轴功以及容积变化功都属于过程量，不能说“系统在某状态下含有多少热量或多少功”。',a:true,x:'热量和功只在传递过程中才有意义，过程结束就变成了系统能量的变化。系统"含有"的是热力学能，不是热量或功。',k:'热和功是过程量，不能说"含有"。'},
+{t:'j',c:6,q:'对同一系统而言，任意两个平衡状态之间不论经历可逆过程还是不可逆过程，热力学能的变化量都相同。',a:true,x:'热力学能是状态参数，初、终态相同，变化量就相同，和过程可逆不可逆无关。会随过程变的是热量和功。',k:'初终态一样，ΔU 就一样。'},
+{t:'j',c:7,q:'由泵、风机或水压头等外力驱动的流动换热称为强制对流。',a:true,x:'流动是外力推动的，就是强制对流，也叫受迫对流，例如风扇吹散热片、水泵送水过管。',k:'外力推着走 = 强制对流。'},
+{t:'j',c:7,q:'仅由流体内部温差引起的密度差所驱动的流动换热称为自然对流。',a:true,x:'流体受热变轻上浮、冷的下沉，不靠外力就流动起来，例如暖气片旁边的空气。',k:'温差 → 密度差 → 自己流 = 自然对流。'},
+{t:'j',c:7,q:'管内流动分为层流与湍流；湍流中流体微团剧烈脉动与混合，其表面传热系数通常大于层流。',a:true,x:'湍流横向混合强，贴壁的薄层更薄，热量更容易带走，所以表面传热系数比层流大。',k:'湍流搅得乱，换热更强。'},
+{t:'j',c:7,q:'只要存在强制对流，自然对流的影响就完全消失，任何情况下都不必考虑浮升力。',a:false,x:'只要有温差就有密度差和浮升力。强制流动很强时可以忽略自然对流；流速低、温差大时两者都要考虑，叫混合对流。',k:'"完全""任何情况"太绝对；流速低时浮升力不能忽略。'},
+{t:'j',c:8,q:'普朗特定律给出了黑体光谱辐射力随波长和温度的分布规律，是热辐射的基本定律之一。',a:true,n:'规范写法是“普朗克定律”（Planck），文档写成了“普朗特”。普朗特（Prandtl）是对流换热里普朗特数的那位。这题考的是定律内容，按对处理。',x:'普朗克定律说的是黑体在不同温度下，辐射力按波长怎么分布。另外两条常考：斯忒藩-玻尔兹曼定律（E = σT⁴）、维恩位移定律。',k:'普朗克管辐射分布，普朗特管对流。'},
+{t:'j',c:8,q:'保温瓶内胆镀银的主要目的是降低表面黑度，从而削弱真空夹层间的辐射传热。',a:true,x:'夹层抽真空，导热和对流基本没有了，剩下的主要是辐射。镀银后表面黑度（发射率）很小，辐射换热就大大减弱。',k:'抽真空挡导热和对流，镀银挡辐射。'},
+{t:'j',c:8,q:'两表面间的辐射角系数 X₁,₂ 是纯几何量，只取决于表面形状、大小和相对位置，与黑度（发射率）及温度无关。',a:true,x:'角系数 X₁,₂ 是表面 1 发出的辐射能中直接落到表面 2 上的比例，只和"怎么摆"有关。',k:'角系数只看几何。'},
+{t:'j',c:8,q:'封闭系统中角系数与黑度无关，因此两表面间的净辐射换热量也与表面黑度无关。',a:false,x:'前半句对，后半句错。净辐射换热量不仅看角系数，还看两表面的温度和黑度，黑度越小，表面辐射热阻越大，换热越少。保温瓶镀银就是这个道理。',k:'角系数与黑度无关，换热量与黑度有关。'}
+],
+S:[
+{id:1,title:'定压过程的功和终态体积',q:'一定量气体被封闭在带活塞的气缸中，在 150 kPa 的恒定压力下经历准静态过程。过程中气体从外界吸收热量 80 J，同时热力学能减少 100 J。已知气体初态体积为 0.002 m³。求：（1）该过程中气体对外所做的功；（2）气体的终态体积。',
+pts:[[1,'取缸内气体为闭口系统，Q = +80 J（吸热为正），ΔU = −100 J（减少为负）'],[2,'写出热力学第一定律：Q = ΔU + W'],[2,'W = Q − ΔU = 80 − (−100) = 180 J，为正，气体对外做功（膨胀）'],[2,'定压准静态过程：W = p(V₂ − V₁)'],[2,'V₂ = V₁ + W/p = 0.002 + 180/(150×10³)'],[1,'V₂ = 0.002 + 0.0012 = 0.0032 m³']],
+x:'两步走：先用第一定律求功，再用定压功的公式求体积。最容易错的是符号：热力学能减少 100 J，代入的是 −100，减去负数就是加。压力要把 kPa 换成 Pa 再除。结果检查：做正功，体积应当变大，0.0032 > 0.002，合理。',
+k:'Q = ΔU + W 求功，W = pΔV 求体积；吸热为正，对外做功为正。'},
+{id:2,title:'蒸汽管道的总换热量',q:'一根外径 10 cm、长 10 m 的蒸汽管道，外表面温度 53°C，周围环境空气温度 27°C。管道表面发射率 0.8，表面传热系数 20 W/(m²·K)。试分析管道与周围环境之间存在哪几种换热方式，并计算管道向环境的总换热量。',
+pts:[[2,'换热方式有两种：与空气之间的对流换热、与周围环境之间的辐射换热'],[1,'换热面积 A = πdl = 3.14 × 0.1 × 10 = 3.14 m²'],[2,'对流：Φc = hA(tw − tf) = 20 × 3.14 × (53 − 27) ≈ 1634 W'],[1,'辐射用热力学温度：T₁ = 53 + 273 = 326 K，T₂ = 27 + 273 = 300 K'],[3,'辐射：Φr = εσA(T₁⁴ − T₂⁴) = 0.8 × 5.67×10⁻⁸ × 3.14 × (326⁴ − 300⁴) ≈ 455 W'],[1,'总换热量：Φ = Φc + Φr ≈ 1634 + 455 ≈ 2089 W ≈ 2.09 kW']],
+x:'管道外表面同时在向空气对流散热、向四周辐射散热，两项分别算再相加。对流用温差，摄氏度和 K 的差值一样，直接减；辐射是四次方相减，必须先换成 K。这里默认管道放在大空间里，四周壁面温度等于空气温度 27°C。π 取 3.14 或 3.1416，结果差一两瓦，都可以。',
+k:'对流 hAΔt，辐射 εσA(T₁⁴ − T₂⁴)，两项相加；辐射一定用 K。'},
+{id:3,title:'判断热机循环能否实现',q:'某热机工作在 1500 K 高温热源与 200 K 低温热源之间。若该热机每循环对外做功 800 kJ，并向低温热源放热 700 kJ，试判断该循环能否实现，并用两种不同的方法加以论证。',
+pts:[[2,'由第一定律求吸热量：Q₁ = W + Q₂ = 800 + 700 = 1500 kJ'],[1.5,'方法一（卡诺定理）：实际热效率 η = W/Q₁ = 800/1500 ≈ 53.3%'],[1.5,'同温限卡诺效率 ηc = 1 − T₂/T₁ = 1 − 200/1500 ≈ 86.7%'],[1,'η < ηc，循环能实现，且为不可逆循环'],[2,'方法二（克劳修斯不等式）：∮δQ/T = 1500/1500 − 700/200 = 1 − 3.5 = −2.5 kJ/K'],[1,'−2.5 < 0，满足克劳修斯不等式，循环能实现，为不可逆循环'],[1,'结论：两种方法结果一致，该循环能够实现，是不可逆循环']],
+x:'先用第一定律把吸热量 1500 kJ 求出来，后面两种方法都要用。方法二也可以写成孤立系统熵增：ΔS = −1500/1500 + 700/200 = +2.5 kJ/K > 0，能实现。注意两种写法符号相反：克劳修斯积分以工质为对象，要 ≤ 0；孤立系统熵增把热源算进来，要 ≥ 0。',
+k:'先求 Q₁；效率 ≤ 卡诺效率能实现；∮δQ/T ≤ 0 能实现。等号可逆，不等号不可逆。'}
+]};
+</script>
+<script>
 {
-const KEY='mse-quiz-v1',PREF_KEY='mse-quiz-pref-v1';
+const PREF_KEY='mse-quiz-pref-v1';
 const TYPES={s:'单选',m:'多选',j:'判断'};
 const L='ABCDEFG';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1244,13 +1301,24 @@ const IC={
   cbad:sv('<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>')
 };
 
-// 存储结构 mse-quiz-v1 完全兼容：{ans,wrong,star,subj}
-let st={ans:{},wrong:[],star:[],subj:{}};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s);}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+// 学科表：每科各用一个存储键，结构相同 {ans,wrong,star,subj}；材料沿用 mse-quiz-v1
+const COURSES={
+  mse:{name:'机械工程材料',key:'mse-quiz-v1',CH:window.CH,Q:window.Q,S:window.S,chLabel:'第 0 章 ~ 第 12 章',unit:'章',base:0,
+    groups:[['一、相图与英文简答题',s=>s.id<=7],['二、零件选材与加工工艺路线',s=>s.id>=8&&s.id<=13],['三、组织对比与相图计算',s=>s.id>=14]]},
+  heat:{name:'热工基础',key:'heat-quiz-v1',CH:window.HEAT.CH,Q:window.HEAT.Q,S:window.HEAT.S,chLabel:'按知识点',unit:'个',base:1,
+    groups:[['计算题',()=>true]]}
+};
+const blank=()=>({ans:{},wrong:[],star:[],subj:{}});
+let course='mse',C=COURSES.mse,CH=C.CH,Qs=C.Q,Ss=C.S,st=blank();
+const loadCourse=k=>{
+  course=COURSES[k]?k:'mse';C=COURSES[course];CH=C.CH;Qs=C.Q;Ss=C.S;st=blank();
+  try{const s=JSON.parse(localStorage.getItem(C.key)||'null');if(s)st=Object.assign(st,s);}catch(e){}
+};
+const save=()=>{try{localStorage.setItem(C.key,JSON.stringify(st));}catch(e){}};
 
-let pref={autoNext:false,theme:null};
-try{const p=JSON.parse(localStorage.getItem(PREF_KEY)||'null');if(p){pref.autoNext=!!p.autoNext;if(p.theme==='light'||p.theme==='dark')pref.theme=p.theme;}}catch(e){}
+let pref={autoNext:false,theme:null,course:'mse'};
+try{const p=JSON.parse(localStorage.getItem(PREF_KEY)||'null');if(p){pref.autoNext=!!p.autoNext;if(p.theme==='light'||p.theme==='dark')pref.theme=p.theme;if(COURSES[p.course])pref.course=p.course;}}catch(e){}
+loadCourse(pref.course);
 const savePref=()=>{try{localStorage.setItem(PREF_KEY,JSON.stringify(pref));}catch(e){}};
 const mq=matchMedia('(prefers-color-scheme: dark)');
 const isDark=()=>pref.theme?pref.theme==='dark':(document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':mq.matches);
@@ -1258,16 +1326,15 @@ const applyTheme=()=>{if(pref.theme)document.documentElement.dataset.theme=pref.
 applyTheme();
 
 const app=document.getElementById('app');
-const Qs=window.Q||[],Ss=window.S||[];
-Qs.forEach((q,i)=>q.id=i);
-// 按考试题型换算分值：铁碳相图题 20 分，英文简答每题 5 分，中文分析题 20 分
-Ss.forEach(s=>{const k=(s.id===1||s.id>=8?20:5)/10;s.pts.forEach(p=>p[0]=Math.round(p[0]*k*10)/10);});
+Object.values(COURSES).forEach(c=>c.Q.forEach((q,i)=>q.id=i));
+// 材料按考试题型换算分值：铁碳相图题 20 分，英文简答每题 5 分，中文分析题 20 分
+COURSES.mse.S.forEach(s=>{const k=(s.id===1||s.id>=8?20:5)/10;s.pts.forEach(p=>p[0]=Math.round(p[0]*k*10)/10);});
 const NEG=/(不属于|不能|错误的是|错误的|不正确|不是|不需要|不包括)/g;
 
 // view: {v:'practice'|'chap'|'subjList'|'rev'|'quiz'|'result'|'subj', revTab:'wrong'|'star', from, list, i, title, mem, shown, sid, open}
 let view={v:'practice',revTab:'wrong'};
 let pick=[],streak=0,modal=null,lightboxSrc=null,toastMsg='',toastTimer=null,autoTimer=null;
-const snap=()=>{try{window.claude?.hot?.snapshot(()=>({view,pick}));}catch(e){}};
+const snap=()=>{try{window.claude?.hot?.snapshot(()=>({view,pick,course}));}catch(e){}};
 
 const isRight=(q,a)=>a===q.a;
 const record=(q,a)=>{
@@ -1309,11 +1376,11 @@ function practiceView(){
   const done=Object.keys(st.ans).length;
   const right=Object.entries(st.ans).filter(([id,a])=>Qs[id]&&isRight(Qs[id],a)).length;
   const nxt=Qs.findIndex(q=>!(q.id in st.ans));
-  const cnt=t=>Qs.filter(q=>q.t===t).length;
+  const cnt=t=>Qs.filter(q=>q.t===t).length,types=Object.keys(TYPES).filter(cnt);
   const heroTitle=done===0?'开始顺序刷题':nxt<0?'全部做完，再刷一遍':'继续顺序刷题';
   const heroSub=nxt<0?`${Qs.length} 道客观题已全部完成`:`上次停在：第 ${nxt+1} 题 · ${CH[Qs[nxt].c]}`;
 
-  return `<header class="tb"><span class="tb-title">机械工程材料刷题</span><div class="tb-right">${themeBtn()}</div></header>
+  return `<header class="tb"><div class="seg" role="group" aria-label="选择学科">${Object.entries(COURSES).map(([k,c])=>`<button class="${k===course?'on':''}" aria-pressed="${k===course}" data-course="${k}">${c.name}</button>`).join('')}</div><div class="tb-right">${themeBtn()}</div></header>
   <main class="page-body">
     <!-- 区块 1：学习进度概览 -->
     <section class="card">
@@ -1343,24 +1410,22 @@ function practiceView(){
       </button>
     </section>
 
-    <section class="type-grid">
-      <button class="card type-card" data-go="t-s"><div class="tl">单选专练</div><div class="tv">${cnt('s')}<small>题</small></div></button>
-      <button class="card type-card" data-go="t-m"><div class="tl">多选专练</div><div class="tv">${cnt('m')}<small>题</small></div></button>
-      <button class="card type-card" data-go="t-j"><div class="tl">判断专练</div><div class="tv">${cnt('j')}<small>题</small></div></button>
-    </section>
+    ${types.length>1?`<section class="type-grid">
+      ${types.map(t=>`<button class="card type-card" data-go="t-${t}"><div class="tl">${TYPES[t]}专练</div><div class="tv">${cnt(t)}<small>题</small></div></button>`).join('')}
+    </section>`:''}
 
     <div class="foot-note">
       <span>进度自动保存在本机</span>
-      <button class="lnk" data-go="reset">${view.confirm?'再点一次确认清空':'清空做题记录'}</button>
+      <button class="lnk" data-go="reset">${view.confirm?`再点一次，清空${C.name}`:'清空本科做题记录'}</button>
     </div>
   </main>
   ${tabBar('practice')}`;
 }
 
 function chapView(){
-  return `<header class="tb"><span class="tb-title">按章节突破</span><div class="tb-right">${themeBtn()}</div></header>
+  return `<header class="tb"><span class="tb-title">${C.name} · 章节</span><div class="tb-right">${themeBtn()}</div></header>
   <main class="page-body">
-    <div class="sec-label"><span>第 0 章 ~ 第 12 章</span><span class="mono">${CH.length} 章</span></div>
+    <div class="sec-label"><span>${C.chLabel}</span><span class="mono">${CH.length} ${C.unit}</span></div>
     <section class="card">
       ${CH.map((c,i)=>{
         const ids=Qs.filter(q=>q.c===i);
@@ -1368,7 +1433,7 @@ function chapView(){
         const d=ids.filter(q=>q.id in st.ans).length;
         const pct=d/ids.length*100;
         return `<button class="row-item" data-chap="${i}">
-          <span class="row-idx">${p2(i)}</span>
+          <span class="row-idx">${p2(i+C.base)}</span>
           <div class="row-main">
             <div class="row-title"><span>${esc(c.replace(/^第\d+章\s*/,''))}</span></div>
             <div class="row-bar"><i class="${d===ids.length?'done':''}" style="width:${pct}%"></i></div>
@@ -1382,9 +1447,6 @@ function chapView(){
 }
 
 function subjListView(){
-  const g1=Ss.map((s,idx)=>({s,idx})).filter(x=>x.s.id<=7);
-  const g2=Ss.map((s,idx)=>({s,idx})).filter(x=>x.s.id>=8&&x.s.id<=13);
-  const g3=Ss.map((s,idx)=>({s,idx})).filter(x=>x.s.id>=14);
   const renderRows=arr=>arr.map(({s,idx})=>{
     const c=st.subj[s.id]||[],tot=r1(s.pts.reduce((t,p)=>t+p[0],0)),sc=r1(s.pts.reduce((t,p,k)=>t+(c[k]?p[0]:0),0)),dn=c.some(Boolean);
     return `<button class="row-item" data-subj="${idx}">
@@ -1397,16 +1459,13 @@ function subjListView(){
     </button>`;
   }).join('');
 
-  return `<header class="tb"><span class="tb-title">主观大题自测</span><div class="tb-right">${themeBtn()}</div></header>
+  return `<header class="tb"><span class="tb-title">${C.name} · 大题</span><div class="tb-right">${themeBtn()}</div></header>
   <main class="page-body">
-    <div class="sec-label"><span>一、相图与英文简答题</span><span class="mono">${g1.length} 题</span></div>
-    <section class="card">${renderRows(g1)}</section>
-
-    <div class="sec-label" style="margin-top:4px"><span>二、零件选材与加工工艺路线</span><span class="mono">${g2.length} 题</span></div>
-    <section class="card">${renderRows(g2)}</section>
-
-    <div class="sec-label" style="margin-top:4px"><span>三、组织对比与相图计算</span><span class="mono">${g3.length} 题</span></div>
-    <section class="card">${renderRows(g3)}</section>
+    ${C.groups.map(([t,f])=>{
+      const g=Ss.map((s,idx)=>({s,idx})).filter(x=>f(x.s));
+      return `<div class="sec-label"><span>${t}</span><span class="mono">${g.length} 题</span></div>
+    <section class="card">${renderRows(g)}</section>`;
+    }).join('')}
   </main>
   ${tabBar('subjList')}`;
 }
@@ -1414,7 +1473,7 @@ function subjListView(){
 function revView(){
   const isW=(view.revTab||'wrong')==='wrong';
   const ids=(isW?[...st.wrong]:[...st.star]).sort((a,b)=>a-b);
-  return `<header class="tb"><span class="tb-title">错题与收藏</span><div class="tb-right">${themeBtn()}</div></header>
+  return `<header class="tb"><span class="tb-title">${C.name} · 复习</span><div class="tb-right">${themeBtn()}</div></header>
   <main class="page-body">
     <div class="seg full">
       <button class="${isW?'on':''}" data-rev="wrong">错题本 (${st.wrong.length})</button>
@@ -1671,7 +1730,7 @@ function act(g){
   else if(g==='sprev'){if(view.sid>0)go({v:'subj',sid:view.sid-1,open:false});}
   else if(g==='snext'){if(view.sid<Ss.length-1)go({v:'subj',sid:view.sid+1,open:false});}
   else if(g==='reset'){
-    if(view.confirm){st={ans:{},wrong:[],star:[],subj:{}};streak=0;save();view={v:'practice',revTab:'wrong'};showToast('做题记录已清空');}
+    if(view.confirm){st=blank();streak=0;save();view={v:'practice',revTab:'wrong'};showToast(`${C.name}的做题记录已清空`);}
     else{view.confirm=true;render();}
   }
 }
@@ -1681,6 +1740,7 @@ app.addEventListener('click',e=>{
   const z=e.target.closest('[data-zoom]');if(z){lightboxSrc=z.dataset.zoom;render();return;}
   const b=e.target.closest('button,input,[data-go]');if(!b)return;
   const d=b.dataset;
+  if(d.course){if(d.course!==course){loadCourse(d.course);pref.course=course;savePref();streak=0;go({v:'practice',revTab:'wrong'});}return;}
   if(d.tab){go({v:d.tab});return;}
   if(d.rev){view.revTab=d.rev;render();return;}
   if(d.revjump!==undefined){
@@ -1750,7 +1810,7 @@ addEventListener('keydown',e=>{
 });
 mq.addEventListener?.('change',()=>{if(!pref.theme)render();});
 
-const boot=d=>{if(d&&d.view&&d.view.v)view=d.view;if(d&&Array.isArray(d.pick))pick=d.pick;render();};
+const boot=d=>{if(d&&COURSES[d.course]&&d.course!==course)loadCourse(d.course);if(d&&d.view&&d.view.v)view=d.view;if(d&&Array.isArray(d.pick))pick=d.pick;render();};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
