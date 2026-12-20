@@ -628,36 +628,28 @@ button:active:not(:disabled) { transform: scale(0.988); }
 }
 .score-big { font: 600 28px/1.1 var(--mono); letter-spacing: -0.03em; }
 .score-big small { font: 400 13px var(--sans); color: var(--mute); margin-left: 4px; }
-.pts { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--line); }
-.pt {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  padding: 11px 2px;
-  border-bottom: 1px solid var(--line);
-  cursor: pointer;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--body);
-}
-.pt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.pt .bx {
-  flex: none;
-  width: 17px;
-  height: 17px;
-  margin-top: 2px;
-  border-radius: 4px;
-  box-shadow: inset 0 0 0 1px var(--line2);
-  background: var(--panel);
-  display: grid;
-  place-items: center;
-  color: transparent;
-}
-.pt .bx .ic { width: 12px; height: 12px; }
-.pt.on { color: var(--ink); }
-.pt.on .bx { background: var(--ok); box-shadow: none; color: #fff; }
-.pt .pv { flex: none; font: 500 12px/1.7 var(--mono); color: var(--mute); min-width: 3em; }
-.pt.on .pv { color: var(--ok); }
+.pts { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+/* 采分点框与页面反色：浅色页面用深框，深色页面用浅框 */
+.ptc { --panel: #171717; --hover: #262626; --line: #333333; --ink: #ffffff; --body: #e5e5e5; --mute: #a3a3a3; --ok: #4ade80; --okbg: rgba(74, 222, 128, 0.16); --bad: #ff7b7b; --badbg: rgba(255, 123, 123, 0.16); background: var(--panel); color: var(--ink); border-radius: 10px; overflow: hidden; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ptc { --panel: #f7f8f8; --hover: #e9eaec; --line: #d4d6da; --ink: #0f1011; --body: #2e3036; --mute: #62666d; --ok: #15803d; --okbg: rgba(21, 128, 61, 0.14); --bad: #c81e1e; --badbg: rgba(200, 30, 30, 0.12); } }
+:root[data-theme="dark"] .ptc { --panel: #f7f8f8; --hover: #e9eaec; --line: #d4d6da; --ink: #0f1011; --body: #2e3036; --mute: #62666d; --ok: #15803d; --okbg: rgba(21, 128, 61, 0.14); --bad: #c81e1e; --badbg: rgba(200, 30, 30, 0.12); }
+.ptc.on { box-shadow: inset 4px 0 0 var(--ok); }
+.ptc.off { box-shadow: inset 4px 0 0 var(--bad); }
+.pt-head { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 52px; padding: 0 14px; text-align: left; font-size: 14px; color: var(--body); }
+button.pt-head { transition: background-color 0.14s; }
+button.pt-head:hover { background: var(--hover); }
+.pt-head b { font-weight: 500; color: var(--ink); }
+.pt-head .pv { font: 500 12.5px/1 var(--mono); color: var(--mute); }
+.pt-head .ps { margin-left: auto; font-size: 12.5px; color: var(--mute); }
+.pt-head .ps.y { color: var(--ok); }
+.pt-head .ps.n { color: var(--bad); }
+.pt-txt { margin: 0; padding: 0 14px 14px; font-size: 15px; line-height: 1.65; color: var(--ink); overflow-wrap: anywhere; }
+.pt-act { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
+.pt-act button { min-height: 46px; font-size: 14px; font-weight: 500; color: var(--body); transition: background-color 0.14s; }
+.pt-act button + button { border-left: 1px solid var(--line); }
+.pt-act button:hover { background: var(--hover); }
+.pt-act .sel-n { color: var(--bad); background: var(--badbg); }
+.pt-act .sel-y { color: var(--ok); background: var(--okbg); }
 
 /* 结算页 */
 .res-wrap {
@@ -1448,7 +1440,7 @@ function chapView(){
 
 function subjListView(){
   const renderRows=arr=>arr.map(({s,idx})=>{
-    const c=st.subj[s.id]||[],tot=r1(s.pts.reduce((t,p)=>t+p[0],0)),sc=r1(s.pts.reduce((t,p,k)=>t+(c[k]?p[0]:0),0)),dn=c.some(Boolean);
+    const c=st.subj[s.id]||[],tot=r1(s.pts.reduce((t,p)=>t+p[0],0)),sc=r1(s.pts.reduce((t,p,k)=>t+(c[k]?p[0]:0),0)),dn=c.some(v=>v===true||v===false);
     return `<button class="row-item" data-subj="${idx}">
       <span class="row-idx">${p2(s.id)}</span>
       <div class="row-main">
@@ -1606,7 +1598,7 @@ function resultView(){
 }
 
 function subjDetailView(){
-  const s=Ss[view.sid],c=st.subj[s.id]||[],open=view.open;
+  const s=Ss[view.sid],c=st.subj[s.id]||[],seen=view.seen||{},nSeen=s.pts.filter((p,k)=>seen[k]).length,open=nSeen===s.pts.length;
   const tot=r1(s.pts.reduce((t,p)=>t+p[0],0)),got=r1(s.pts.reduce((t,p,k)=>t+(c[k]?p[0]:0),0));
   const imgSrc=n=>(window.IMGS&&window.IMGS[n])||`img/${n}.jpg`;
   const fig=(n,lbl)=>{const u=imgSrc(n);return `<button class="fig" data-zoom="${u}"><img src="${u}" alt="${lbl}" loading="lazy"><span>${lbl} · 点击放大预览</span></button>`;};
@@ -1628,29 +1620,33 @@ function subjDetailView(){
     ${s.fig?`<div class="figs">${s.fig.map((n,k)=>fig(n,`题目配图 ${k+1}`)).join('')}</div>`:''}
 
     <div class="subj-open-box">
-      ${open?`
         <div class="score-head">
-          <span style="font-size:13px;color:var(--mute)">勾选答到的采分点自评</span>
+          <span style="font-size:13px;color:var(--mute)">先自己想，再一框一框点开核对</span>
           <span class="score-big">${f1(got)}<small>/ ${tot} 分</small></span>
         </div>
         <div class="pline"><i style="width:${got/tot*100}%"></i></div>
-        <ul class="pts">${s.pts.map((p,k)=>`<li><label class="pt ${c[k]?'on':''}"><input type="checkbox" data-pt="${k}" ${c[k]?'checked':''}><span class="bx">${IC.check}</span><span class="pv">${f1(p[0])}分</span><span>${esc(p[1])}</span></label></li>`).join('')}</ul>
+        <ul class="pts">${s.pts.map((p,k)=>{
+          const m=c[k]===true?'on':c[k]===false?'off':'',name=`<b>采分点 ${k+1}</b><span class="pv">${f1(p[0])}分</span>`;
+          return seen[k]?`<li class="ptc ${m}"><div class="pt-head">${name}</div>
+            <p class="pt-txt">${esc(p[1])}</p>
+            <div class="pt-act"><button class="${m==='off'?'sel-n':''}" aria-pressed="${m==='off'}" data-pt="${k}" data-hit="0">没答到</button><button class="${m==='on'?'sel-y':''}" aria-pressed="${m==='on'}" data-pt="${k}" data-hit="1">答到了</button></div></li>`
+          :`<li class="ptc"><button class="pt-head" data-see="${k}">${name}<span class="ps ${m==='on'?'y':m==='off'?'n':''}">${m==='on'?'上次答到':m==='off'?'上次没答到':'点开'}</span></button></li>`;
+        }).join('')}</ul>
+        ${open?'':'<button class="main-btn" style="width:100%;margin-top:12px" data-go="open">全部点开，看参考答案和解析</button>'}
+      ${open?`
         ${s.ans?`<div style="margin-top:18px"><div style="font-size:12.5px;color:var(--mute);margin-bottom:8px">参考答案图</div><div class="figs" style="margin-top:0">${s.ans.map((n,k)=>fig(n,`参考答案图 ${k+1}`)).join('')}</div></div>`:''}
         <div class="exp-stream">
           <div class="exp-head"><span class="exp-verdict">思路解析</span></div>
           <p class="exp-body">${esc(s.x)}</p>
           <p class="exp-tip">${esc(s.k)}</p>
         </div>
-      `:`
-        <p style="margin:0 0 12px;font-size:13.5px;color:var(--mute)">建议先在纸上或心里列出要点，再展开核对采分点。</p>
-        <button class="pri-bar-btn" data-go="open">展开采分点与参考答案</button>
-      `}
+      `:''}
     </div>
   </main>
 
   <footer class="act-bar">
     <button class="sq-btn" data-go="sprev" ${view.sid===0?'disabled':''} aria-label="上一题">${IC.back}</button>
-    <span class="mono" style="flex:1;text-align:center;font-size:12.5px;color:var(--mute)">${open?`自评 ${f1(got)} / ${tot} 分`:`第 ${p2(view.sid+1)} / ${p2(Ss.length)} 题`}</span>
+    <span class="mono" style="flex:1;text-align:center;font-size:12.5px;color:var(--mute)">${nSeen?`已点开 ${nSeen} / ${s.pts.length} · 得 ${f1(got)} 分`:`第 ${p2(view.sid+1)} / ${p2(Ss.length)} 题`}</span>
     <button class="sq-btn" data-go="snext" ${view.sid===Ss.length-1?'disabled':''} aria-label="下一题">${IC.next}</button>
   </footer>`;
 }
@@ -1726,9 +1722,9 @@ function act(g){
     const id=view.list[view.i],s=new Set(st.star),add=!s.has(id);
     add?s.add(id):s.delete(id);st.star=[...s];save();showToast(add?'已加入收藏':'已取消收藏');
   }
-  else if(g==='open'){view.open=true;render();}
-  else if(g==='sprev'){if(view.sid>0)go({v:'subj',sid:view.sid-1,open:false});}
-  else if(g==='snext'){if(view.sid<Ss.length-1)go({v:'subj',sid:view.sid+1,open:false});}
+  else if(g==='open'){view.seen=Object.fromEntries(Ss[view.sid].pts.map((p,k)=>[k,true]));render();}
+  else if(g==='sprev'){if(view.sid>0)go({v:'subj',sid:view.sid-1});}
+  else if(g==='snext'){if(view.sid<Ss.length-1)go({v:'subj',sid:view.sid+1});}
   else if(g==='reset'){
     if(view.confirm){st=blank();streak=0;save();view={v:'practice',revTab:'wrong'};showToast(`${C.name}的做题记录已清空`);}
     else{view.confirm=true;render();}
@@ -1759,9 +1755,10 @@ app.addEventListener('click',e=>{
     else render();
     return;
   }
-  if(d.pt!==undefined){const s=Ss[view.sid],c=st.subj[s.id]||[];c[+d.pt]=b.checked;st.subj[s.id]=c;save();render();return;}
+  if(d.see!==undefined){view.seen=Object.assign({},view.seen,{[d.see]:true});render();return;}
+  if(d.pt!==undefined){const s=Ss[view.sid],c=st.subj[s.id]||[];c[+d.pt]=d.hit==='1';st.subj[s.id]=c;save();render();return;}
   if(d.chap!==undefined){const c=+d.chap;startQuiz(Qs.filter(q=>q.c===c).map(q=>q.id),CH[c],'chap');return;}
-  if(d.subj!==undefined){go({v:'subj',sid:+d.subj,open:false});return;}
+  if(d.subj!==undefined){go({v:'subj',sid:+d.subj});return;}
   if(d.jump!==undefined){modal=null;move(+d.jump);return;}
   if(d.tf!==undefined){answer(d.tf==='true');return;}
   if(d.o){
@@ -1805,7 +1802,7 @@ addEventListener('keydown',e=>{
   }else if(view.v==='subj'){
     if(e.key==='ArrowRight')act('snext');
     else if(e.key==='ArrowLeft')act('sprev');
-    else if((e.key==='Enter'||e.key===' ')&&!onCtl&&!view.open){e.preventDefault();act('open');}
+    else if((e.key==='Enter'||e.key===' ')&&!onCtl){const b=app.querySelector('[data-see]');if(b){e.preventDefault();b.click();}}
   }
 });
 mq.addEventListener?.('change',()=>{if(!pref.theme)render();});
