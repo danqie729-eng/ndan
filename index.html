@@ -1370,7 +1370,10 @@ const subjOf=id=>Ss.find(s=>s.id===id);
 const examObjScore=()=>exam.list.reduce((t,id)=>t+(id in exam.obj&&isRight(Qs[id],exam.obj[id])?PTS[Qs[id].t]:0),0);
 const examSubjScore=x=>{const s=subjOf(x.id),c=exam.marks[x.id]||[];return r1(s.pts.reduce((t,p,k)=>t+(c[k]===true?p[0]:0),0));};
 const examRes=()=>go({v:'result',exam:true,title:'模拟考试',from:'practice'});
-const examQuiz=i=>go({v:'quiz',list:exam.list,i,title:'模拟考试',from:'practice',mem:false,shown:{},exam:true});
+const examSubj=k=>go({v:'subj',sid:Ss.indexOf(subjOf(exam.sids[k].id)),exam:true,ek:k});
+const subjMarked=x=>(exam.marks[x.id]||[]).some(v=>v===true||v===false);
+const examQuiz=i=>go({v:'quiz',list:exam.list,i,title:'模拟考试',from:'practice',mem:false,exam:true,
+  shown:Object.fromEntries(exam.list.map((id,k)=>[k,id in exam.obj]).filter(x=>x[1]))});
 const newExam=()=>{
   const list=EXAM_OBJ.flatMap(([t,n])=>shuffle(Qs.filter(q=>q.t===t).map(q=>q.id)).slice(0,n));
   const sids=EXAM_SUBJ.flatMap(([lbl,pool,n])=>shuffle(pool.filter(subjOf)).slice(0,n).map(id=>({id,lbl})));
@@ -1427,12 +1430,12 @@ function practiceView(){
     <div class="sec-label"><span>专项与抽查</span><span>做题页内可随时切背题</span></div>
     <section class="card">
       ${course==='mse'?`<button class="wide-card" data-go="exam">
-        <div><h3>模拟考试</h3><p>按期末题型组卷：客观 50 分 + 主观 50 分</p></div>
+        <div><h3>模拟考试</h3><p>按期末题型组卷：40 道客观题 50 分 + 4 道大题 50 分</p></div>
         <span class="wide-meta"><span>100 分</span>${IC.arrow}</span>
       </button>
-      ${exam?(()=>{const d=exam.list.filter(id=>id in exam.obj).length,fin=d===exam.list.length;
+      ${exam?(()=>{const d=exam.list.filter(id=>id in exam.obj).length,ds=exam.sids.filter(subjMarked).length,fin=d===exam.list.length&&ds===exam.sids.length;
         return `<button class="wide-card" data-go="examGo">
-        <div><h3>${fin?'上一套卷的成绩':'继续上一套卷'}</h3><p>${fin?'客观题已做完，主观题在成绩页自评':`客观题已做 ${d} / ${exam.list.length}`}</p></div>
+        <div><h3>${fin?'上一套卷的成绩':'继续上一套卷'}</h3><p>客观题已做 ${d} / ${exam.list.length}，大题已评 ${ds} / ${exam.sids.length}</p></div>
         <span class="wide-meta">${IC.arrow}</span>
       </button>`;})():''}`:`<button class="wide-card" data-go="rand">
         <div><h3>随机抽查 20 题</h3><p>全库混合考前快速模拟</p></div>
@@ -1575,7 +1578,7 @@ function quizView(){
 
   let mainBtn='';
   if(showAns){
-    mainBtn=`<button class="main-btn pri" data-go="next"><span>${last?(mem?'完成返回':'查看结算'):'下一题'}</span>${IC.next}</button>`;
+    mainBtn=`<button class="main-btn pri" data-go="next"><span>${last?(view.exam?'进入大题':mem?'完成返回':'查看结算'):'下一题'}</span>${IC.next}</button>`;
   }else if(q.t==='m'){
     mainBtn=`<button class="main-btn pri" data-go="sub" ${pick.length?'':'disabled'}><span>${pick.length?`确认提交（${pick.join('')}）`:'请选择选项'}</span></button>`;
   }else{
@@ -1680,7 +1683,7 @@ function subjDetailView(){
 
   <main class="quiz-stream fin">
     <div class="qmeta">
-      <span class="qtag">${ex?exam.sids[pos].lbl:'主观大题'} · ${tot} 分</span>
+      <span class="qtag">${ex?`大题 ${pos+1}/${cnt} · ${exam.sids[pos].lbl}`:'主观大题'} · ${tot} 分</span>
       ${s.en?'<span>英文作答</span>':''}
     </div>
     <p class="qtext">${esc(s.q)}</p>
@@ -1713,9 +1716,9 @@ function subjDetailView(){
   </main>
 
   <footer class="act-bar">
-    <button class="sq-btn" data-go="sprev" ${pos===0?'disabled':''} aria-label="上一题">${IC.back}</button>
+    <button class="sq-btn" data-go="sprev" ${pos===0&&!ex?'disabled':''} aria-label="上一题">${IC.back}</button>
     <span class="mono" style="flex:1;text-align:center;font-size:12.5px;color:var(--mute)">${nSeen?`已点开 ${nSeen} / ${s.pts.length} · 得 ${f1(got)} 分`:`第 ${p2(pos+1)} / ${p2(cnt)} 题`}</span>
-    <button class="sq-btn" data-go="snext" ${pos===cnt-1?'disabled':''} aria-label="下一题">${IC.next}</button>
+    ${ex&&pos===cnt-1?`<button class="main-btn pri" style="flex:none;padding:0 18px" data-go="examEnd">交卷看总分</button>`:`<button class="sq-btn" data-go="snext" ${pos===cnt-1?'disabled':''} aria-label="下一题">${IC.next}</button>`}
   </footer>`;
 }
 
@@ -1775,7 +1778,8 @@ function act(g){
   else if(g==='backFromQuiz'){const dest=view.from&&VIEWS[view.from]?view.from:'practice';go({v:dest});}
   else if(g==='toSubjList'){if(view.exam&&exam)examRes();else go({v:'subjList'});}
   else if(g==='exam')newExam();
-  else if(g==='examGo'){if(!exam)return;const f=exam.list.findIndex(id=>!(id in exam.obj));f<0?examRes():examQuiz(f);}
+  else if(g==='examGo'){if(!exam)return;const f=exam.list.findIndex(id=>!(id in exam.obj));if(f>=0){examQuiz(f);return;}const k=exam.sids.findIndex(x=>!subjMarked(x));k<0?examRes():examSubj(k);}
+  else if(g==='examEnd')examRes();
   else if(g==='examWrong'){if(exam)startQuiz(exam.list.filter(id=>!(id in exam.obj)||!isRight(Qs[id],exam.obj[id])),'本卷错题','practice');}
   else if(g==='seq'){const f=all.findIndex(id=>!(id in st.ans));startQuiz(all,'顺序刷题','practice',f<0?0:f);}
   else if(g==='rand')startQuiz(shuffle(all).slice(0,20),'随机 20 题','practice');
@@ -1786,8 +1790,9 @@ function act(g){
   else if(g==='prev'){if(view.i>0)move(view.i-1);}
   else if(g==='next'){
     if(view.i<view.list.length-1)move(view.i+1);
+    else if(view.exam&&exam)examSubj(0);
     else if(view.mem)act('backFromQuiz');
-    else go({v:'result',list:view.list,title:view.title,from:view.from,exam:view.exam});
+    else go({v:'result',list:view.list,title:view.title,from:view.from});
   }
   else if(g==='again')startQuiz(view.list,view.title,view.from);
   else if(g==='star1'){
@@ -1795,7 +1800,7 @@ function act(g){
     add?s.add(id):s.delete(id);st.star=[...s];save();showToast(add?'已加入收藏':'已取消收藏');
   }
   else if(g==='open'){view.seen=Object.fromEntries(Ss[view.sid].pts.map((p,k)=>[k,true]));render();}
-  else if((g==='sprev'||g==='snext')&&view.exam&&exam){const k=view.ek+(g==='snext'?1:-1);if(k>=0&&k<exam.sids.length)go({v:'subj',sid:Ss.indexOf(subjOf(exam.sids[k].id)),exam:true,ek:k});}
+  else if((g==='sprev'||g==='snext')&&view.exam&&exam){const k=view.ek+(g==='snext'?1:-1);if(k<0)examQuiz(exam.list.length-1);else if(k<exam.sids.length)examSubj(k);}
   else if(g==='sprev'){if(view.sid>0)go({v:'subj',sid:view.sid-1});}
   else if(g==='snext'){if(view.sid<Ss.length-1)go({v:'subj',sid:view.sid+1});}
   else if(g==='reset'){
@@ -1828,7 +1833,7 @@ app.addEventListener('click',e=>{
     else render();
     return;
   }
-  if(d.exsubj!==undefined){const k=+d.exsubj;go({v:'subj',sid:Ss.indexOf(subjOf(exam.sids[k].id)),exam:true,ek:k});return;}
+  if(d.exsubj!==undefined){examSubj(+d.exsubj);return;}
   if(d.see!==undefined){view.seen=Object.assign({},view.seen,{[d.see]:true});render();return;}
   if(d.pt!==undefined){const s=Ss[view.sid],c=st.subj[s.id]||[];c[+d.pt]=d.hit==='1';st.subj[s.id]=c;if(view.exam&&exam){const e=exam.marks[s.id]||[];e[+d.pt]=d.hit==='1';exam.marks[s.id]=e;saveExam();}save();render();return;}
   if(d.chap!==undefined){const c=+d.chap;startQuiz(Qs.filter(q=>q.c===c).map(q=>q.id),CH[c],'chap');return;}
