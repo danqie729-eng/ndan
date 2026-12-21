@@ -272,6 +272,14 @@ button:active:not(:disabled) { transform: scale(0.988); }
   transition: background-color 0.15s;
 }
 .wide-card:hover { background: var(--hover); }
+.wide-card + .wide-card { border-top: 1px solid var(--line); }
+.ex-row { width: 100%; text-align: left; padding: 13px 15px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--ink); }
+.ex-row:last-child { border-bottom: 0; }
+button.ex-row { transition: background-color 0.15s; }
+button.ex-row:hover { background: var(--hover); }
+.ex-row .ex-main { flex: 1; min-width: 0; }
+.ex-row .ex-sub { font-size: 12px; color: var(--mute); margin-top: 2px; }
+.ex-row .ex-num { flex: none; font: 500 13px var(--mono); color: var(--body); }
 .wide-card h3 { margin: 0; font-size: 14.5px; font-weight: 500; }
 .wide-card p { margin: 2px 0 0; font-size: 12px; color: var(--mute); }
 .wide-meta { display: flex; align-items: center; gap: 8px; color: var(--mute); font: 500 12.5px var(--mono); flex: none; }
@@ -1302,9 +1310,15 @@ const COURSES={
 };
 const blank=()=>({ans:{},wrong:[],star:[],subj:{}});
 let course='mse',C=COURSES.mse,CH=C.CH,Qs=C.Q,Ss=C.S,st=blank();
+// 模拟考试：按期末题型组卷，另存一份，不动原来的做题记录结构
+let exam=null;
+const examKey=()=>C.key+'-exam';
+const loadExam=()=>{exam=null;try{exam=JSON.parse(localStorage.getItem(examKey())||'null');}catch(e){}};
+const saveExam=()=>{try{localStorage.setItem(examKey(),JSON.stringify(exam));}catch(e){}};
 const loadCourse=k=>{
   course=COURSES[k]?k:'mse';C=COURSES[course];CH=C.CH;Qs=C.Q;Ss=C.S;st=blank();
   try{const s=JSON.parse(localStorage.getItem(C.key)||'null');if(s)st=Object.assign(st,s);}catch(e){}
+  loadExam();
 };
 const save=()=>{try{localStorage.setItem(C.key,JSON.stringify(st));}catch(e){}};
 
@@ -1330,6 +1344,7 @@ const snap=()=>{try{window.claude?.hot?.snapshot(()=>({view,pick,course}));}catc
 
 const isRight=(q,a)=>a===q.a;
 const record=(q,a)=>{
+  if(view.exam&&exam){exam.obj[q.id]=a;saveExam();}
   st.ans[q.id]=a;
   const w=new Set(st.wrong);
   if(isRight(q,a)){w.delete(q.id);streak++;}else{w.add(q.id);streak=0;}
@@ -1345,6 +1360,21 @@ const go=v=>{clearTimeout(autoTimer);view=Object.assign({revTab:view.revTab||'wr
 const startQuiz=(ids,title,from,startIdx=0)=>{
   if(!ids.length){showToast('当前列表还没有题目');return;}
   go({v:'quiz',list:ids,i:startIdx,title,from:from||view.v,mem:false,shown:{}});
+};
+
+// 卷面：单选 20×1、多选 10×2、判断 10×1；铁碳相图题 20、中文分析题 20、英文简答 2×5
+const PTS={s:1,m:2,j:1};
+const EXAM_OBJ=[['s',20],['m',10],['j',10]];
+const EXAM_SUBJ=[['铁碳相图题',[1,15],1],['中文分析题',[8,9,10,11,12,13,14],1],['英文简答题',[2,3,4,5,6,7],2]];
+const subjOf=id=>Ss.find(s=>s.id===id);
+const examObjScore=()=>exam.list.reduce((t,id)=>t+(id in exam.obj&&isRight(Qs[id],exam.obj[id])?PTS[Qs[id].t]:0),0);
+const examSubjScore=x=>{const s=subjOf(x.id),c=exam.marks[x.id]||[];return r1(s.pts.reduce((t,p,k)=>t+(c[k]===true?p[0]:0),0));};
+const examRes=()=>go({v:'result',exam:true,title:'模拟考试',from:'practice'});
+const examQuiz=i=>go({v:'quiz',list:exam.list,i,title:'模拟考试',from:'practice',mem:false,shown:{},exam:true});
+const newExam=()=>{
+  const list=EXAM_OBJ.flatMap(([t,n])=>shuffle(Qs.filter(q=>q.t===t).map(q=>q.id)).slice(0,n));
+  const sids=EXAM_SUBJ.flatMap(([lbl,pool,n])=>shuffle(pool.filter(subjOf)).slice(0,n).map(id=>({id,lbl})));
+  exam={list,obj:{},sids,marks:{}};saveExam();examQuiz(0);
 };
 
 const themeBtn=()=>`<button class="ib" data-go="theme" aria-label="${isDark()?'切换到日间':'切换到夜间'}">${isDark()?IC.sun:IC.moon}</button>`;
@@ -1396,10 +1426,18 @@ function practiceView(){
     <!-- 区块 3：专项与抽查 -->
     <div class="sec-label"><span>专项与抽查</span><span>做题页内可随时切背题</span></div>
     <section class="card">
-      <button class="wide-card" data-go="rand">
+      ${course==='mse'?`<button class="wide-card" data-go="exam">
+        <div><h3>模拟考试</h3><p>按期末题型组卷：客观 50 分 + 主观 50 分</p></div>
+        <span class="wide-meta"><span>100 分</span>${IC.arrow}</span>
+      </button>
+      ${exam?(()=>{const d=exam.list.filter(id=>id in exam.obj).length,fin=d===exam.list.length;
+        return `<button class="wide-card" data-go="examGo">
+        <div><h3>${fin?'上一套卷的成绩':'继续上一套卷'}</h3><p>${fin?'客观题已做完，主观题在成绩页自评':`客观题已做 ${d} / ${exam.list.length}`}</p></div>
+        <span class="wide-meta">${IC.arrow}</span>
+      </button>`;})():''}`:`<button class="wide-card" data-go="rand">
         <div><h3>随机抽查 20 题</h3><p>全库混合考前快速模拟</p></div>
         <span class="wide-meta"><span>20 题</span>${IC.arrow}</span>
-      </button>
+      </button>`}
     </section>
 
     ${types.length>1?`<section class="type-grid">
@@ -1559,7 +1597,7 @@ function quizView(){
 
   <main class="quiz-stream fin">
     <div class="qmeta">
-      <span class="qtag">${TYPES[q.t]}</span>
+      <span class="qtag">${TYPES[q.t]}${view.exam?` · ${PTS[q.t]} 分`:''}</span>
       <span>${esc(CH[q.c])}</span>
       ${!mem&&streak>=3?`<span class="qstreak">连对 ×${streak}</span>`:''}
     </div>
@@ -1578,6 +1616,7 @@ function quizView(){
 }
 
 function resultView(){
+  if(view.exam&&exam)return examResultView();
   const ids=view.list,d=ids.filter(id=>id in st.ans),ok=d.filter(id=>isRight(Qs[id],st.ans[id])).length,bad=d.length-ok,skip=ids.length-d.length;
   return `<header class="tb">
     <button class="ib" data-go="backFromQuiz" aria-label="返回">${IC.back}</button>
@@ -1597,8 +1636,37 @@ function resultView(){
   </main>`;
 }
 
+function examResultView(){
+  const by=t=>{const ids=exam.list.filter(id=>Qs[id].t===t);return {n:ids.length,ok:ids.filter(id=>id in exam.obj&&isRight(Qs[id],exam.obj[id])).length,done:ids.filter(id=>id in exam.obj).length};};
+  const obj=examObjScore(),sub=r1(exam.sids.reduce((t,x)=>t+examSubjScore(x),0));
+  const wrong=exam.list.filter(id=>!(id in exam.obj)||!isRight(Qs[id],exam.obj[id])).length;
+  return `<header class="tb">
+    <button class="ib" data-go="backFromQuiz" aria-label="返回">${IC.back}</button>
+    <span class="tb-title">模拟考试 · 成绩</span>
+    <div class="tb-right">${themeBtn()}</div>
+  </header>
+  <main class="page-body fin">
+    <section class="card" style="padding:20px 18px">
+      <div style="font-size:13px;color:var(--mute)">总分（主观题按你的自评）</div>
+      <div class="res-big">${f1(obj+sub)}<small>/100</small></div>
+      <div class="leg" style="margin-top:14px"><span>客观<b>${obj}</b> / 50</span><span>主观<b>${f1(sub)}</b> / 50</span></div>
+    </section>
+    <div class="sec-label"><span>一、客观题</span><span class="mono">${obj} / 50</span></div>
+    <section class="card">${[['s','单选题'],['m','多选题'],['j','判断题']].map(([t,l])=>{const b=by(t);
+      return `<div class="ex-row"><div class="ex-main">${l}<div class="ex-sub">答对 ${b.ok} / ${b.n} 题，每题 ${PTS[t]} 分${b.done<b.n?`，${b.n-b.done} 题没做`:''}</div></div><span class="ex-num">${b.ok*PTS[t]} / ${b.n*PTS[t]}</span></div>`;}).join('')}</section>
+    <div class="sec-label"><span>二、主观题：点进去逐个采分点自评</span><span class="mono">${f1(sub)} / 50</span></div>
+    <section class="card">${exam.sids.map((x,k)=>{const s=subjOf(x.id),tot=r1(s.pts.reduce((t,p)=>t+p[0],0)),dn=(exam.marks[x.id]||[]).some(v=>v===true||v===false);
+      return `<button class="ex-row" data-exsubj="${k}"><div class="ex-main">${esc(s.title)}<div class="ex-sub">${x.lbl}${s.en?' · 英文作答':''}</div></div><span class="ex-num">${dn?f1(examSubjScore(x)):'--'} / ${tot}</span>${IC.arrow}</button>`;}).join('')}</section>
+    <div class="res-btns">
+      ${wrong?`<button class="main-btn pri" style="height:44px" data-go="examWrong">重做本卷客观题错题（${wrong} 题）</button>`:''}
+      <button class="main-btn ${wrong?'':'pri'}" style="height:44px" data-go="exam">再组一套卷</button>
+      <button class="main-btn" style="height:44px" data-go="backFromQuiz">返回练习</button>
+    </div>
+  </main>`;
+}
+
 function subjDetailView(){
-  const s=Ss[view.sid],c=st.subj[s.id]||[],seen=view.seen||{},nSeen=s.pts.filter((p,k)=>seen[k]).length,open=nSeen===s.pts.length;
+  const s=Ss[view.sid],ex=!!(view.exam&&exam),c=(ex?exam.marks[s.id]:st.subj[s.id])||[],pos=ex?view.ek:view.sid,cnt=ex?exam.sids.length:Ss.length,seen=view.seen||{},nSeen=s.pts.filter((p,k)=>seen[k]).length,open=nSeen===s.pts.length;
   const tot=r1(s.pts.reduce((t,p)=>t+p[0],0)),got=r1(s.pts.reduce((t,p,k)=>t+(c[k]?p[0]:0),0));
   const imgSrc=n=>(window.IMGS&&window.IMGS[n])||`img/${n}.jpg`;
   const fig=(n,lbl)=>{const u=imgSrc(n);return `<button class="fig" data-zoom="${u}"><img src="${u}" alt="${lbl}" loading="lazy"><span>${lbl} · 点击放大预览</span></button>`;};
@@ -1606,13 +1674,13 @@ function subjDetailView(){
   return `<header class="tb quiz-tb">
     <button class="ib" data-go="toSubjList" aria-label="返回大题列表">${IC.back}</button>
     <span class="tb-title">${p2(s.id)}. ${esc(s.title)}</span>
-    <span class="mono" style="font-size:12.5px;color:var(--mute);padding:0 6px">${p2(view.sid+1)}/${p2(Ss.length)}</span>
-    <span class="tprog"><i style="width:${(view.sid+1)/Ss.length*100}%"></i></span>
+    <span class="mono" style="font-size:12.5px;color:var(--mute);padding:0 6px">${p2(pos+1)}/${p2(cnt)}</span>
+    <span class="tprog"><i style="width:${(pos+1)/cnt*100}%"></i></span>
   </header>
 
   <main class="quiz-stream fin">
     <div class="qmeta">
-      <span class="qtag">主观大题 · ${tot} 分</span>
+      <span class="qtag">${ex?exam.sids[pos].lbl:'主观大题'} · ${tot} 分</span>
       ${s.en?'<span>英文作答</span>':''}
     </div>
     <p class="qtext">${esc(s.q)}</p>
@@ -1645,15 +1713,16 @@ function subjDetailView(){
   </main>
 
   <footer class="act-bar">
-    <button class="sq-btn" data-go="sprev" ${view.sid===0?'disabled':''} aria-label="上一题">${IC.back}</button>
-    <span class="mono" style="flex:1;text-align:center;font-size:12.5px;color:var(--mute)">${nSeen?`已点开 ${nSeen} / ${s.pts.length} · 得 ${f1(got)} 分`:`第 ${p2(view.sid+1)} / ${p2(Ss.length)} 题`}</span>
-    <button class="sq-btn" data-go="snext" ${view.sid===Ss.length-1?'disabled':''} aria-label="下一题">${IC.next}</button>
+    <button class="sq-btn" data-go="sprev" ${pos===0?'disabled':''} aria-label="上一题">${IC.back}</button>
+    <span class="mono" style="flex:1;text-align:center;font-size:12.5px;color:var(--mute)">${nSeen?`已点开 ${nSeen} / ${s.pts.length} · 得 ${f1(got)} 分`:`第 ${p2(pos+1)} / ${p2(cnt)} 题`}</span>
+    <button class="sq-btn" data-go="snext" ${pos===cnt-1?'disabled':''} aria-label="下一题">${IC.next}</button>
   </footer>`;
 }
 
 function sheetModal(){
   if(modal!=='sheet'||view.v!=='quiz')return '';
-  const list=view.list,d=list.filter(id=>id in st.ans),ok=d.filter(id=>isRight(Qs[id],st.ans[id])).length;
+  const A=view.exam&&exam?exam.obj:A;
+  const list=view.list,d=list.filter(id=>id in A),ok=d.filter(id=>isRight(Qs[id],A[id])).length;
   return `<div class="scrim" data-backdrop="1">
     <div class="sheet" role="dialog" aria-label="答题卡">
       <div class="sh-head"><b style="font-size:14.5px">答题卡（${esc(view.title)}）</b><button class="ib" data-go="close" aria-label="关闭">${IC.x}</button></div>
@@ -1665,7 +1734,7 @@ function sheetModal(){
       <div class="gridq">
         ${list.map((qid,k)=>{
           let c=k===view.i?'cur':'';
-          if(k!==view.i&&(qid in st.ans))c=isRight(Qs[qid],st.ans[qid])?'ok':'bad';
+          if(k!==view.i&&(qid in A))c=isRight(Qs[qid],A[qid])?'ok':'bad';
           return `<button class="gd ${c}" data-jump="${k}">${p3(k+1)}</button>`;
         }).join('')}
       </div>
@@ -1704,7 +1773,10 @@ function act(g){
   else if(g==='close'){modal=null;render();}
   else if(g==='closeZoom'){lightboxSrc=null;render();}
   else if(g==='backFromQuiz'){const dest=view.from&&VIEWS[view.from]?view.from:'practice';go({v:dest});}
-  else if(g==='toSubjList')go({v:'subjList'});
+  else if(g==='toSubjList'){if(view.exam&&exam)examRes();else go({v:'subjList'});}
+  else if(g==='exam')newExam();
+  else if(g==='examGo'){if(!exam)return;const f=exam.list.findIndex(id=>!(id in exam.obj));f<0?examRes():examQuiz(f);}
+  else if(g==='examWrong'){if(exam)startQuiz(exam.list.filter(id=>!(id in exam.obj)||!isRight(Qs[id],exam.obj[id])),'本卷错题','practice');}
   else if(g==='seq'){const f=all.findIndex(id=>!(id in st.ans));startQuiz(all,'顺序刷题','practice',f<0?0:f);}
   else if(g==='rand')startQuiz(shuffle(all).slice(0,20),'随机 20 题','practice');
   else if(g==='wrong')startQuiz([...st.wrong].sort((a,b)=>a-b),'错题本',view.v==='result'?(view.from||'rev'):'rev');
@@ -1715,7 +1787,7 @@ function act(g){
   else if(g==='next'){
     if(view.i<view.list.length-1)move(view.i+1);
     else if(view.mem)act('backFromQuiz');
-    else go({v:'result',list:view.list,title:view.title,from:view.from});
+    else go({v:'result',list:view.list,title:view.title,from:view.from,exam:view.exam});
   }
   else if(g==='again')startQuiz(view.list,view.title,view.from);
   else if(g==='star1'){
@@ -1723,10 +1795,11 @@ function act(g){
     add?s.add(id):s.delete(id);st.star=[...s];save();showToast(add?'已加入收藏':'已取消收藏');
   }
   else if(g==='open'){view.seen=Object.fromEntries(Ss[view.sid].pts.map((p,k)=>[k,true]));render();}
+  else if((g==='sprev'||g==='snext')&&view.exam&&exam){const k=view.ek+(g==='snext'?1:-1);if(k>=0&&k<exam.sids.length)go({v:'subj',sid:Ss.indexOf(subjOf(exam.sids[k].id)),exam:true,ek:k});}
   else if(g==='sprev'){if(view.sid>0)go({v:'subj',sid:view.sid-1});}
   else if(g==='snext'){if(view.sid<Ss.length-1)go({v:'subj',sid:view.sid+1});}
   else if(g==='reset'){
-    if(view.confirm){st=blank();streak=0;save();view={v:'practice',revTab:'wrong'};showToast(`${C.name}的做题记录已清空`);}
+    if(view.confirm){st=blank();streak=0;save();exam=null;try{localStorage.removeItem(examKey());}catch(e){}view={v:'practice',revTab:'wrong'};showToast(`${C.name}的做题记录已清空`);}
     else{view.confirm=true;render();}
   }
 }
@@ -1755,8 +1828,9 @@ app.addEventListener('click',e=>{
     else render();
     return;
   }
+  if(d.exsubj!==undefined){const k=+d.exsubj;go({v:'subj',sid:Ss.indexOf(subjOf(exam.sids[k].id)),exam:true,ek:k});return;}
   if(d.see!==undefined){view.seen=Object.assign({},view.seen,{[d.see]:true});render();return;}
-  if(d.pt!==undefined){const s=Ss[view.sid],c=st.subj[s.id]||[];c[+d.pt]=d.hit==='1';st.subj[s.id]=c;save();render();return;}
+  if(d.pt!==undefined){const s=Ss[view.sid],c=st.subj[s.id]||[];c[+d.pt]=d.hit==='1';st.subj[s.id]=c;if(view.exam&&exam){const e=exam.marks[s.id]||[];e[+d.pt]=d.hit==='1';exam.marks[s.id]=e;saveExam();}save();render();return;}
   if(d.chap!==undefined){const c=+d.chap;startQuiz(Qs.filter(q=>q.c===c).map(q=>q.id),CH[c],'chap');return;}
   if(d.subj!==undefined){go({v:'subj',sid:+d.subj});return;}
   if(d.jump!==undefined){modal=null;move(+d.jump);return;}
