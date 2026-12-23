@@ -1357,6 +1357,19 @@ const showToast=m=>{
 };
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const go=v=>{clearTimeout(autoTimer);view=Object.assign({revTab:view.revTab||'wrong'},v);pick=[];modal=null;render();scrollTo(0,0);};
+// 选项乱序：每次进入一组题重新打乱，只影响显示；记录里仍存原字母
+const permOf=q=>{view.perm=view.perm||{};return view.perm[q.id]||(view.perm[q.id]=shuffle(q.o.map((o,k)=>k)));};
+const showL=(q,l)=>{const k=permOf(q).indexOf(L.indexOf(l));return k<0?l:L[k];};
+const showLs=(q,a)=>[...a].map(l=>showL(q,l)).sort();
+// 解析里指选项的字母跟着换；E 点、C 曲线、A → F、Fe₃C 这类相图符号不动
+const SYM={17:1,19:1,20:1,21:1,128:1};
+const showTxt=(q,t)=>{
+  if(!q.o||(course==='mse'&&SYM[q.id]))return t;
+  return t.replace(/(?<![A-Za-z0-9_₀-₉°]|[点晶析] )[A-E]+(?:、[A-E])*(?![A-Za-z0-9_₀-₉]| 点)/g,m=>{
+    const ls=m.replace(/、/g,'');
+    return showLs(q,ls).join(m.includes('、')?'、':'');
+  });
+};
 const startQuiz=(ids,title,from,startIdx=0)=>{
   if(!ids.length){showToast('当前列表还没有题目');return;}
   go({v:'quiz',list:ids,i:startIdx,title,from:from||view.v,mem:false,shown:{}});
@@ -1545,14 +1558,14 @@ function quizView(){
       return `<button class="opt ${c}" data-tf="${v}" ${showAns?'disabled':''}><span>${t}</span>${stateIc(c)}</button>`;
     }).join('')}</div>`;
   }else{
-    optsHtml=`<div class="opts">${q.o.map((o,k)=>{
-      const l=L[k];let c='';
+    optsHtml=`<div class="opts">${permOf(q).map((k,pos)=>{
+      const l=L[k],o=q.o[k];let c='';
       if(showAns){
         if(q.a.includes(l))c=(q.t==='m'&&!mem&&a&&!a.includes(l))?'ok miss':'ok';
         else c=(!mem&&a&&a.includes(l))?'bad':'dim';
       }else if(pick.includes(l))c='sel';
       return `<button class="opt ${c}" data-o="${l}" ${showAns?'disabled':''}>
-        <span class="opt-key">${l}</span>
+        <span class="opt-key">${L[pos]}</span>
         <span class="ot">${esc(o)}</span>
         ${c==='ok miss'?'<span class="ms-tag">漏选</span>':stateIc(c)}
       </button>`;
@@ -1563,16 +1576,16 @@ function quizView(){
   let expHtml='';
   if(showAns){
     const ok=mem?null:isRight(q,a);
-    const ansTxt=q.t==='j'?(q.a?'正确':'错误'):q.a.split('').join('、');
-    const yours=(mem||ok||a===undefined||a==='')?'':`（已选 ${q.t==='j'?(a?'正确':'错误'):a.split('').join('、')}）`;
+    const ansTxt=q.t==='j'?(q.a?'正确':'错误'):showLs(q,q.a).join('、');
+    const yours=(mem||ok||a===undefined||a==='')?'':`（已选 ${q.t==='j'?(a?'正确':'错误'):showLs(q,a).join('、')}）`;
     expHtml=`<div class="exp-stream">
       <div class="exp-head">
         <span class="exp-verdict ${mem?'':ok?'ok':'bad'}">${mem?'参考答案':ok?IC.cok+'回答正确':IC.cbad+(a===''?'点了背题，记为错题':'回答错误')}</span>
         <span class="exp-ans">正确答案：${ansTxt}${yours}</span>
       </div>
-      <p class="exp-body">${esc(q.x)}</p>
-      ${q.k?`<p class="exp-tip">${esc(q.k)}</p>`:''}
-      ${q.n?`<p class="exp-note">注：${esc(q.n)}</p>`:''}
+      <p class="exp-body">${esc(showTxt(q,q.x))}</p>
+      ${q.k?`<p class="exp-tip">${esc(showTxt(q,q.k))}</p>`:''}
+      ${q.n?`<p class="exp-note">注：${esc(showTxt(q,q.n))}</p>`:''}
     </div>`;
   }
 
@@ -1580,7 +1593,7 @@ function quizView(){
   if(showAns){
     mainBtn=`<button class="main-btn pri" data-go="next"><span>${last?(view.exam?'进入大题':mem?'完成返回':'查看结算'):'下一题'}</span>${IC.next}</button>`;
   }else if(q.t==='m'){
-    mainBtn=`<button class="main-btn pri" data-go="sub" ${pick.length?'':'disabled'}><span>${pick.length?`确认提交（${pick.join('')}）`:'请选择选项'}</span></button>`;
+    mainBtn=`<button class="main-btn pri" data-go="sub" ${pick.length?'':'disabled'}><span>${pick.length?`确认提交（${showLs(q,pick).join('')}）`:'请选择选项'}</span></button>`;
   }else{
     mainBtn=`<button class="main-btn" data-go="next"><span>跳过</span>${IC.next}</button>`;
   }
@@ -1876,7 +1889,7 @@ addEventListener('keydown',e=>{
     else if(e.key==='Enter'||e.key===' '){if(onCtl)return;e.preventDefault();if(answered)act('next');else if(q.t==='m'&&pick.length)answer(pick.join(''));}
     else if(!answered){
       if(q.t==='j'){if(k==='1'||k==='t')answer(true);else if(k==='2'||k==='f')answer(false);}
-      else{let n='1234567'.indexOf(k);if(n<0)n='abcdefg'.indexOf(k);if(n>=0&&n<q.o.length)app.querySelector(`[data-o="${L[n]}"]`)?.click();}
+      else{let n='1234567'.indexOf(k);if(n<0)n='abcdefg'.indexOf(k);if(n>=0&&n<q.o.length)app.querySelectorAll('[data-o]')[n]?.click();}
     }
   }else if(view.v==='subj'){
     if(e.key==='ArrowRight')act('snext');
